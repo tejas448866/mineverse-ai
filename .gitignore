@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment secrets (configure in Render / Vercel dashboards)
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Build & local caches
+frontend/dist/
+backend/data/sentinel_tifs/
+backend/static/sites/
+.DS_Store
+Thumbs.db
