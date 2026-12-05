@@ -199,3 +199,55 @@ export interface AskResponse {
   referenced_sites: string[];
   suggested_questions: string[];
 }
+
+export interface Sentinel2Scene {
+  id: string;
+  collection: string;
+  date: string;
+  datetime: string;
+  platform: string;
+  cloud_cover_pct: number;
+  mgrs_tile: string;
+  bands: string[];
+  crop_url: string;
+}
+
+export interface Sentinel1Scene {
+  id: string;
+  collection: string;
+  date: string;
+  datetime: string;
+  platform: string;
+  instrument_mode: string;
+  polarizations: string[];
+  orbit_state: string;
+  bands: string[];
+  crop_url: string;
+}
+
+export interface LiveSatelliteFeed {
+  site_id: string;
+  site_name: string;
+  source: string;
+  status: "live" | "fallback";
+  error?: string;
+  bbox: number[];
+  sentinel2_before: {
+    count: number;
+    scene: Sentinel2Scene | null;
+  };
+  sentinel2_after: {
+    count: number;
+    scene: Sentinel2Scene | null;
+  };
+  sentinel1_sar: {
+    count: number;
+    scene: Sentinel1Scene | null;
+  };
+  images: {
+    s2_before: string | null;
+    s2_after: string | null;
+    s1_vv: string | null;
+  };
+  fetched_at: string;
+}

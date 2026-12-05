@@ -23,12 +23,14 @@ import {
   Eye,
   Layers,
   Radar,
+  RefreshCw,
+  Satellite,
   SlidersHorizontal,
   TrendingDown,
   Users,
 } from "lucide-react";
-import { assetUrl } from "../lib/api";
-import type { ChangeMapResponse } from "../types";
+import { assetUrl, fetchLiveSatelliteFeed } from "../lib/api";
+import type { ChangeMapResponse, LiveSatelliteFeed } from "../types";
 
 interface SatelliteChangeMapProps {
   data: ChangeMapResponse | null;
@@ -36,6 +38,7 @@ interface SatelliteChangeMapProps {
 }
 
 type OverlayMode = "combined" | "vegetation" | "water" | "bare" | "none";
+type ImagerySourceMode = "live_s2" | "live_s1" | "terradiff";
 
 function MapRecenter({ center }: { center: [number, number] }) {
   const map = useMap();
@@ -50,6 +53,45 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
   const [overlayMode, setOverlayMode] = useState<OverlayMode>("combined");
   const [showOverlayOnMap, setShowOverlayOnMap] = useState(true);
   const [showCommunity, setShowCommunity] = useState(true);
+  const [imageryMode, setImageryMode] = useState<ImagerySourceMode>("live_s2");
+  const [liveFeed, setLiveFeed] = useState<LiveSatelliteFeed | null>(null);
+  const [loadingLive, setLoadingLive] = useState(false);
+
+  const siteId = data?.site.id ?? null;
+
+  useEffect(() => {
+    if (!siteId) return;
+    let cancelled = false;
+    setLoadingLive(true);
+    fetchLiveSatelliteFeed(siteId)
+      .then((feed) => {
+        if (!cancelled) {
+          setLiveFeed(feed);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveFeed(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingLive(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [siteId]);
+
+  const handleRefreshLive = () => {
+    if (!siteId || loadingLive) return;
+    setLoadingLive(true);
+    fetchLiveSatelliteFeed(siteId, true)
+      .then((feed) => setLiveFeed(feed))
+      .catch(() => {})
+      .finally(() => setLoadingLive(false));
+  };
 
   if (loading || !data) {
     return (
@@ -68,6 +110,48 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
   const legality = governance?.legality;
   const community = governance?.community_assets ?? [];
   const timeline = governance?.timeline ?? [];
+
+  const liveReady =
+    liveFeed?.status === "live" &&
+    Boolean(liveFeed.images.s2_before && liveFeed.images.s2_after);
+  const effectiveMode: ImagerySourceMode =
+    imageryMode === "live_s2" && liveReady
+      ? "live_s2"
+      : imageryMode === "live_s1" && liveFeed?.images.s1_vv
+      ? "live_s1"
+      : "terradiff";
+
+  const beforeImgUrl =
+    effectiveMode === "live_s2" && liveFeed?.images.s2_before
+      ? assetUrl(liveFeed.images.s2_before)
+      : effectiveMode === "live_s1" && liveFeed?.images.s2_after
+      ? assetUrl(liveFeed.images.s2_after)
+      : assetUrl(metrics.before_image);
+
+  const afterImgUrl =
+    effectiveMode === "live_s2" && liveFeed?.images.s2_after
+      ? assetUrl(liveFeed.images.s2_after)
+      : effectiveMode === "live_s1" && liveFeed?.images.s1_vv
+      ? assetUrl(liveFeed.images.s1_vv)
+      : assetUrl(metrics.after_image);
+
+  const leftBadge =
+    effectiveMode === "live_s2" && liveFeed?.sentinel2_before.scene
+      ? `Sentinel-2 • ${liveFeed.sentinel2_before.scene.date} (${liveFeed.sentinel2_before.scene.cloud_cover_pct}% cloud)`
+      : effectiveMode === "live_s1" && liveFeed?.sentinel2_after.scene
+      ? `Sentinel-2 Optical • ${liveFeed.sentinel2_after.scene.date}`
+      : "2020 Baseline";
+
+  const rightBadge =
+    effectiveMode === "live_s2" && liveFeed?.sentinel2_after.scene
+      ? `Sentinel-2 • ${liveFeed.sentinel2_after.scene.date} (${liveFeed.sentinel2_after.scene.cloud_cover_pct}% cloud)`
+      : effectiveMode === "live_s1" && liveFeed?.sentinel1_sar.scene
+      ? `Sentinel-1 SAR VV • ${liveFeed.sentinel1_sar.scene.date}`
+      : "2026 + TerraDiff";
+
+  const s2BeforeScene = liveFeed?.sentinel2_before.scene;
+  const s2AfterScene = liveFeed?.sentinel2_after.scene;
+  const s1Scene = liveFeed?.sentinel1_sar.scene;
 
   return (
     <div className="space-y-4">
@@ -145,24 +229,61 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE6]">
               <SlidersHorizontal className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
-              Before / After Sentinel-2 Swipe (2020 vs. 2026)
+              Before / After Satellite Swipe (2020 vs. 2026)
             </h3>
             <p className="text-xs text-[#CBBBAE]">
-              Drag the slider to compare historical baseline (left) with recent imagery &amp; change mask (right).
+              Drag the slider to compare historical baseline (left) with recent satellite imagery &amp; change mask (right).
             </p>
           </div>
-          <span className="rounded-full border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 font-mono text-xs font-medium text-[#F5EFE6]">
-            Split: {swipePct}%
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setImageryMode("live_s2")}
+              disabled={!liveReady}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                effectiveMode === "live_s2"
+                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
+                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52] disabled:opacity-45"
+              }`}
+            >
+              Live Sentinel-2
+            </button>
+            <button
+              type="button"
+              onClick={() => setImageryMode("live_s1")}
+              disabled={!liveFeed?.images.s1_vv}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                effectiveMode === "live_s1"
+                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
+                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52] disabled:opacity-45"
+              }`}
+            >
+              Live Sentinel-1 SAR
+            </button>
+            <button
+              type="button"
+              onClick={() => setImageryMode("terradiff")}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                effectiveMode === "terradiff"
+                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
+                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52]"
+              }`}
+            >
+              TerraDiff Mask
+            </button>
+            <span className="rounded-full border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 font-mono text-xs font-medium text-[#F5EFE6]">
+              Split: {swipePct}%
+            </span>
+          </div>
         </div>
 
         <div className="relative mx-auto h-64 w-full overflow-hidden rounded-xl border border-[#F5EFE6]/18 bg-[#16070B] sm:h-72">
           <img
-            src={assetUrl(metrics.after_image)}
-            alt={`2026 Sentinel-2 satellite view of ${site.name}`}
+            src={afterImgUrl}
+            alt={`Recent satellite view of ${site.name}`}
             className="h-full w-full object-cover"
           />
-          {overlayMode !== "none" && activeOverlayUrl && (
+          {overlayMode !== "none" && activeOverlayUrl && effectiveMode === "terradiff" && (
             <img
               src={activeOverlayUrl}
               alt="TerraDiff change detection overlay"
@@ -175,8 +296,8 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
             style={{ clipPath: `inset(0 ${100 - swipePct}% 0 0)` }}
           >
             <img
-              src={assetUrl(metrics.before_image)}
-              alt={`2020 Sentinel-2 baseline view of ${site.name}`}
+              src={beforeImgUrl}
+              alt={`Baseline satellite view of ${site.name}`}
               className="h-full w-full object-cover"
             />
           </div>
@@ -187,10 +308,10 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
           />
 
           <span className="pointer-events-none absolute left-3 top-3 rounded bg-[#16070B]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#F5EFE6]">
-            2020 Baseline
+            {leftBadge}
           </span>
           <span className="pointer-events-none absolute right-3 top-3 rounded bg-[#16070B]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#C93B52]">
-            2026 + TerraDiff
+            {rightBadge}
           </span>
         </div>
 
@@ -208,6 +329,114 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
             aria-label="Before and after satellite comparison slider"
             className="h-2 w-full cursor-pointer accent-[#C93B52]"
           />
+        </div>
+      </div>
+
+      {/* Live Copernicus STAC Telemetry Strip */}
+      <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Satellite className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-[#F5EFE6]">
+              Live Copernicus Sentinel-1 &amp; Sentinel-2 Feed
+            </h3>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                liveFeed?.status === "live"
+                  ? "border-[#F5EFE6]/30 bg-[#9E1B32]/25 text-[#F5EFE6]"
+                  : "border-[#F5EFE6]/15 bg-[#16070B] text-[#CBBBAE]"
+              }`}
+            >
+              {loadingLive
+                ? "Querying STAC..."
+                : liveFeed?.status === "live"
+                ? "Live ESA STAC Connected"
+                : "TerraDiff Cached Mode"}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefreshLive}
+            disabled={loadingLive}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 text-xs font-medium text-[#F5EFE6] transition hover:border-[#C93B52] disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-[#C93B52] ${loadingLive ? "animate-spin" : ""}`} aria-hidden="true" />
+            Refresh Live Pass
+          </button>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+              Sentinel-2 Optical (2020 Baseline)
+            </p>
+            {s2BeforeScene ? (
+              <>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s2BeforeScene.id}>
+                  {s2BeforeScene.id}
+                </p>
+                <p className="mt-1 text-[11px] text-[#CBBBAE]">
+                  Date: <span className="font-mono text-[#F5EFE6]">{s2BeforeScene.date}</span> • Cloud:{" "}
+                  <span className="font-mono text-[#F5EFE6]">{s2BeforeScene.cloud_cover_pct}%</span>
+                </p>
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                  {liveFeed?.sentinel2_before.count} scenes • Bands: {s2BeforeScene.bands.slice(0, 6).join(", ")}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-[#CBBBAE]">
+                {loadingLive ? "Fetching 2020 baseline scene..." : "Using cached TerraDiff baseline."}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+              Sentinel-2 Optical (Latest Pass)
+            </p>
+            {s2AfterScene ? (
+              <>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s2AfterScene.id}>
+                  {s2AfterScene.id}
+                </p>
+                <p className="mt-1 text-[11px] text-[#CBBBAE]">
+                  Date: <span className="font-mono text-[#F5EFE6]">{s2AfterScene.date}</span> • Cloud:{" "}
+                  <span className="font-mono text-[#F5EFE6]">{s2AfterScene.cloud_cover_pct}%</span>
+                </p>
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                  {liveFeed?.sentinel2_after.count} scenes • Tile {s2AfterScene.mgrs_tile || "MGRS"}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-[#CBBBAE]">
+                {loadingLive ? "Fetching recent Sentinel-2 scene..." : "Using cached TerraDiff scene."}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+              Sentinel-1 SAR Radar (All-Weather)
+            </p>
+            {s1Scene ? (
+              <>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s1Scene.id}>
+                  {s1Scene.id}
+                </p>
+                <p className="mt-1 text-[11px] text-[#CBBBAE]">
+                  Date: <span className="font-mono text-[#F5EFE6]">{s1Scene.date}</span> • Mode:{" "}
+                  <span className="font-mono text-[#F5EFE6]">{s1Scene.instrument_mode}</span>
+                </p>
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                  {liveFeed?.sentinel1_sar.count} scenes • Pols: {s1Scene.polarizations.join(", ")}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-[#CBBBAE]">
+                {loadingLive ? "Fetching Sentinel-1 radar pass..." : "Using cached SAR backscatter metrics."}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -280,7 +509,7 @@ export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <ImageOverlay
-              url={assetUrl(metrics.after_image)}
+              url={afterImgUrl}
               bounds={site.bounds}
               opacity={0.78}
             />

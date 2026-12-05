@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -22,10 +22,15 @@ from pydantic import BaseModel, Field
 from mineverse.analyzer import analyze_report_with_gemini
 from mineverse.assistant import answer_investigation_question
 from restoration.simulator import simulate_restoration
+from satellite.stac_client import (
+    fetch_live_satellite_feed,
+    fetch_satellite_preview_png,
+    query_custom_comparison,
+)
 from storage.db import list_analyses, log_analytics_event, save_analysis
 from terradiff.governance import compute_site_governance
 from terradiff.report_pdf import generate_investigation_pdf
-from terradiff.seed_data import REPORTS_DIR, SITES_CATALOG, ensure_seeded_assets
+from terradiff.seed_data import REPORTS_DIR, SITES_CATALOG, STATIC_SITES_DIR, ensure_seeded_assets
 
 load_dotenv()
 
@@ -101,6 +106,15 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=600)
     site_id: str | None = None
     user_email: str | None = None
+
+
+class SatelliteCompareRequest(BaseModel):
+    site_id: str = "korba_east"
+    start_before: str = "2020-01-01"
+    end_before: str = "2020-12-31"
+    start_after: str = "2025-11-01"
+    end_after: str = "2026-12-31"
+    max_cloud_pct: float = Field(default=25.0, ge=1.0, le=100.0)
 
 
 @app.get("/health")
@@ -353,6 +367,54 @@ def get_history(user_email: str | None = None) -> dict[str, Any]:
 def post_analytics(req: AnalyticsRequest) -> dict[str, str]:
     log_analytics_event(req.event_name, req.user_email, req.metadata)
     return {"status": "logged"}
+
+
+@app.get("/satellite/feed/{site_id}")
+def get_live_satellite_feed(
+    site_id: str,
+    max_cloud: float = Query(default=25.0, ge=1.0, le=100.0),
+    refresh: bool = Query(default=False),
+) -> dict[str, Any]:
+    """Fetch live Copernicus Sentinel-1 SAR & Sentinel-2 L2A scenes from Planetary Computer STAC."""
+    site = _get_site_or_404(site_id)
+    return fetch_live_satellite_feed(site, max_cloud_pct=max_cloud, refresh=refresh)
+
+
+@app.get("/satellite/preview/{site_id}/{layer}")
+def get_live_satellite_preview(site_id: str, layer: str):
+    """Serve live bbox-cropped Sentinel-1/2 PNG preview with TerraDiff static fallback."""
+    site = _get_site_or_404(site_id)
+    if layer not in {"s2_before", "s2_after", "s1_vv"}:
+        raise HTTPException(status_code=400, detail="Layer must be s2_before, s2_after, or s1_vv.")
+
+    png_bytes = fetch_satellite_preview_png(site, layer)
+    if png_bytes:
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
+    _ensure_metrics()
+    fallback_file = "before.png" if layer == "s2_before" else "after.png"
+    fallback_path = STATIC_SITES_DIR / site_id / fallback_file
+    if fallback_path.exists():
+        return FileResponse(str(fallback_path), media_type="image/png")
+    raise HTTPException(status_code=503, detail="Live satellite preview unavailable.")
+
+
+@app.post("/satellite/compare")
+def post_satellite_compare(req: SatelliteCompareRequest) -> dict[str, Any]:
+    """Query Copernicus Sentinel-1 & Sentinel-2 imagery across custom date windows."""
+    site = _get_site_or_404(req.site_id)
+    return query_custom_comparison(
+        site=site,
+        start_before=req.start_before,
+        end_before=req.end_before,
+        start_after=req.start_after,
+        end_after=req.end_after,
+        max_cloud_pct=req.max_cloud_pct,
+    )
 
 
 # Serve built React frontend if present (unified local & tunnel deployment)

@@ -3,6 +3,7 @@ import type {
   AskResponse,
   ChangeMapResponse,
   HistoryItem,
+  LiveSatelliteFeed,
   SimulationResponse,
   SiteInfo,
 } from "../types";
@@ -52,6 +53,17 @@ export async function fetchSites(): Promise<SiteInfo[]> {
 export async function fetchChangeMap(siteId: string): Promise<ChangeMapResponse> {
   const res = await fetch(`${API_BASE}/change-map/${encodeURIComponent(siteId)}`);
   return handleJson<ChangeMapResponse>(res);
+}
+
+export async function fetchLiveSatelliteFeed(
+  siteId: string,
+  refresh = false
+): Promise<LiveSatelliteFeed> {
+  const qs = refresh ? "?refresh=true" : "";
+  const res = await fetch(
+    `${API_BASE}/satellite/feed/${encodeURIComponent(siteId)}${qs}`
+  );
+  return handleJson<LiveSatelliteFeed>(res);
 }
 
 export async function analyzeReport(params: {
