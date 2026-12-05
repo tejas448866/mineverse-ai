@@ -29,12 +29,15 @@ import {
   TrendingDown,
   Users,
 } from "lucide-react";
-import { assetUrl, fetchLiveSatelliteFeed } from "../lib/api";
+import { assetUrl } from "../lib/api";
 import type { ChangeMapResponse, LiveSatelliteFeed } from "../types";
 
 interface SatelliteChangeMapProps {
   data: ChangeMapResponse | null;
   loading: boolean;
+  liveFeed: LiveSatelliteFeed | null;
+  loadingLive: boolean;
+  onRefreshLive: () => void;
 }
 
 type OverlayMode = "combined" | "vegetation" | "water" | "bare" | "none";
@@ -48,50 +51,20 @@ function MapRecenter({ center }: { center: [number, number] }) {
   return null;
 }
 
-export function SatelliteChangeMap({ data, loading }: SatelliteChangeMapProps) {
+export function SatelliteChangeMap({
+  data,
+  loading,
+  liveFeed,
+  loadingLive,
+  onRefreshLive,
+}: SatelliteChangeMapProps) {
   const [swipePct, setSwipePct] = useState(55);
   const [overlayMode, setOverlayMode] = useState<OverlayMode>("combined");
   const [showOverlayOnMap, setShowOverlayOnMap] = useState(true);
   const [showCommunity, setShowCommunity] = useState(true);
   const [imageryMode, setImageryMode] = useState<ImagerySourceMode>("live_s2");
-  const [liveFeed, setLiveFeed] = useState<LiveSatelliteFeed | null>(null);
-  const [loadingLive, setLoadingLive] = useState(false);
 
-  const siteId = data?.site.id ?? null;
-
-  useEffect(() => {
-    if (!siteId) return;
-    let cancelled = false;
-    setLoadingLive(true);
-    fetchLiveSatelliteFeed(siteId)
-      .then((feed) => {
-        if (!cancelled) {
-          setLiveFeed(feed);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLiveFeed(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoadingLive(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [siteId]);
-
-  const handleRefreshLive = () => {
-    if (!siteId || loadingLive) return;
-    setLoadingLive(true);
-    fetchLiveSatelliteFeed(siteId, true)
-      .then((feed) => setLiveFeed(feed))
-      .catch(() => {})
-      .finally(() => setLoadingLive(false));
-  };
+  const handleRefreshLive = onRefreshLive;
 
   if (loading || !data) {
     return (

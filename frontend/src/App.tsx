@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bell,
   Bot,
+  Box,
   CheckCircle2,
   Download,
   FileSearch,
@@ -22,6 +23,7 @@ import { ReportChecker } from "./components/ReportChecker";
 import { RestorationSimulator } from "./components/RestorationSimulator";
 import { SatelliteChangeMap } from "./components/SatelliteChangeMap";
 import { ScoreGauge } from "./components/ScoreGauge";
+import { Terrain3DViewer } from "./components/Terrain3DViewer";
 import { ToastContainer, type ToastMessage } from "./components/Toast";
 import SpecularButton from "./components/reactbits/SpecularButton";
 import SwarmCursor from "./components/reactbits/SwarmCursor";
@@ -31,6 +33,7 @@ import {
   exportReportUrl,
   fetchChangeMap,
   fetchHistory,
+  fetchLiveSatelliteFeed,
   fetchSites,
   logEvent,
 } from "./lib/api";
@@ -39,10 +42,11 @@ import type {
   AnalysisResult,
   ChangeMapResponse,
   HistoryItem,
+  LiveSatelliteFeed,
   SiteInfo,
 } from "./types";
 
-type TabId = "map" | "checker" | "simulator" | "assistant";
+type TabId = "map" | "terrain3d" | "checker" | "simulator" | "assistant";
 
 export function App() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -57,6 +61,8 @@ export function App() {
   const [loadingMap, setLoadingMap] = useState(false);
 
   const [activeTab, setActiveTab] = useState<TabId>("map");
+  const [liveFeed, setLiveFeed] = useState<LiveSatelliteFeed | null>(null);
+  const [loadingLive, setLoadingLive] = useState(false);
   const [latestBySite, setLatestBySite] = useState<Record<string, AnalysisResult>>({});
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -168,10 +174,32 @@ export function App() {
     };
 
     void loadMap();
+
+    setLoadingLive(true);
+    fetchLiveSatelliteFeed(selectedSiteId)
+      .then((feed) => {
+        if (!cancelled) setLiveFeed(feed);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveFeed(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingLive(false);
+      });
+
     return () => {
       cancelled = true;
     };
   }, [userEmail, selectedSiteId]);
+
+  const handleRefreshLive = () => {
+    if (!selectedSiteId || loadingLive) return;
+    setLoadingLive(true);
+    fetchLiveSatelliteFeed(selectedSiteId, true)
+      .then((feed) => setLiveFeed(feed))
+      .catch(() => {})
+      .finally(() => setLoadingLive(false));
+  };
 
   const filteredSites = useMemo(() => {
     const q = siteSearch.trim().toLowerCase();
@@ -354,6 +382,44 @@ export function App() {
                     ? `${gov.legality.label} • ${gov.data_confidence.score_pct}% multi-sensor confidence`
                     : "Interactive vector wordmark • Click or drag letters"}
                 </p>
+
+                {/* Video 1/2-Inspired Precision Telemetry Strip */}
+                <div className="mt-4 flex flex-wrap gap-4 border-t border-[#F5EFE6]/12 pt-3">
+                  <div>
+                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
+                      10m <span className="text-xs font-normal text-[#C93B52]">L2A</span>
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
+                      Sentinel-2 Optical
+                    </p>
+                  </div>
+                  <div className="border-l border-[#F5EFE6]/15 pl-4">
+                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
+                      IW <span className="text-xs font-normal text-[#C93B52]">VV/VH</span>
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
+                      Sentinel-1 Radar
+                    </p>
+                  </div>
+                  <div className="border-l border-[#F5EFE6]/15 pl-4">
+                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
+                      {liveFeed?.sentinel2_after.scene?.date ?? "2026"}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
+                      {liveFeed?.status === "live"
+                        ? `Live Pass • ${liveFeed.sentinel2_after.scene?.cloud_cover_pct ?? 0}% Cloud`
+                        : "Latest Satellite Pass"}
+                    </p>
+                  </div>
+                  <div className="border-l border-[#F5EFE6]/15 pl-4">
+                    <p className="font-mono text-lg font-bold text-[#C93B52]">
+                      5 Stages
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
+                      3D Pit &amp; Terrain Twin
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -368,12 +434,21 @@ export function App() {
                   intensity={1.05}
                   idleIntensity={0.42}
                   autoAnimate
-                  onClick={() => setActiveTab("checker")}
+                  onClick={() => setActiveTab("terrain3d")}
                   className="font-semibold"
                 >
-                  <FileSearch className="h-4 w-4 text-[#F5EFE6]" aria-hidden="true" />
-                  Evidence Centre
+                  <Box className="h-4 w-4 text-[#F5EFE6]" aria-hidden="true" />
+                  3D Terrain Twin
                 </SpecularButton>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("checker")}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#C93B52]/55 bg-[#220B12]/90 px-4 py-3 text-sm font-semibold text-[#F5EFE6] transition hover:border-[#F5EFE6]/45"
+                >
+                  <FileSearch className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+                  Evidence Centre
+                </button>
 
                 {currentSite && (
                   <a
@@ -561,9 +636,10 @@ export function App() {
           {(
             [
               { id: "map", label: "1. Satellite, Boundary & Community", Icon: Satellite },
-              { id: "checker", label: "2. AI Evidence Centre", Icon: FileSearch },
-              { id: "simulator", label: "3. Restoration Lab", Icon: Sprout },
-              { id: "assistant", label: "4. Ask MINEVERSE & History", Icon: Bot },
+              { id: "terrain3d", label: "2. 3D Terrain & Pit Twin", Icon: Box },
+              { id: "checker", label: "3. AI Evidence Centre", Icon: FileSearch },
+              { id: "simulator", label: "4. Restoration Lab", Icon: Sprout },
+              { id: "assistant", label: "5. Ask MINEVERSE & History", Icon: Bot },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -589,7 +665,21 @@ export function App() {
         {/* Active Module */}
         <section aria-live="polite">
           {activeTab === "map" && (
-            <SatelliteChangeMap data={changeMap} loading={loadingMap} />
+            <SatelliteChangeMap
+              data={changeMap}
+              loading={loadingMap}
+              liveFeed={liveFeed}
+              loadingLive={loadingLive}
+              onRefreshLive={handleRefreshLive}
+            />
+          )}
+
+          {activeTab === "terrain3d" && (
+            <Terrain3DViewer
+              data={changeMap}
+              liveFeed={liveFeed}
+              loadingLive={loadingLive}
+            />
           )}
 
           {activeTab === "checker" && currentSite && (
