@@ -86,13 +86,11 @@ function computeElevation(
 ): number {
   const seedShift =
     siteId === "ballari_south" ? 0.8 : siteId === "jharia_west" ? -0.6 : 0.0;
-  // Natural rolling ridge background
   const ridge =
     0.55 * Math.sin(nx * 2.4 + seedShift) * Math.cos(nz * 2.1 - seedShift) +
     0.25 * Math.cos((nx + nz) * 4.0) +
     0.12 * Math.sin(nx * 7.5) * Math.sin(nz * 6.5);
 
-  // Stepped open-pit excavation bowl (off-center elliptical benches)
   const px = (nx - 0.08) / (0.44 * stageSpec.radiusFactor);
   const pz = (nz + 0.04) / (0.36 * stageSpec.radiusFactor);
   const pitDist = Math.sqrt(px * px + pz * pz);
@@ -100,16 +98,13 @@ function computeElevation(
   let pitOffset = 0;
   if (pitDist < 1.0) {
     const rawDepth = (1.0 - pitDist) * 2.75 * stageSpec.depthFactor;
-    // Terraced mining benches (5 steps)
     const benches = Math.floor(rawDepth * 2.2) / 2.2;
     pitOffset = -(rawDepth * 0.45 + benches * 0.55);
   } else if (pitDist < 1.38) {
-    // Raised overburden spoil dump rim around pit
     const rim = Math.sin(((pitDist - 1.0) / 0.38) * Math.PI);
     pitOffset = rim * 0.58 * stageSpec.depthFactor;
   }
 
-  // Diagonal river / pit-lake depression
   const channelDist = Math.abs(nz - 0.42 * nx + 0.42);
   const channel = channelDist < 0.14 ? -(0.14 - channelDist) * 2.4 : 0;
 
@@ -161,7 +156,6 @@ export function Terrain3DViewer({
   autoOrbitRef.current = autoOrbit;
   showLabelsRef.current = showLabels;
 
-  // Auto-advance Pit Stage animation when playing
   useEffect(() => {
     if (!isPlaying) return;
     const timer = window.setInterval(() => {
@@ -195,25 +189,21 @@ export function Terrain3DViewer({
         title: "Main Open-Pit Bench",
         sub: `${stageSpec.label} (${stageSpec.year})`,
         pos: new THREE.Vector3(0.7, 0.3, -0.3),
-        accent: "#C93B52",
       },
       {
         title: "Outside-Lease Check",
         sub: `${metrics.outside_boundary_ha} ha flagged`,
         pos: new THREE.Vector3(2.9, 1.35, -2.3),
-        accent: "#F5EFE6",
       },
       {
         title: site.nearest_community.name,
         sub: `${site.nearest_community.distance_km} km buffer`,
         pos: new THREE.Vector3(-3.3, 1.15, 2.5),
-        accent: "#C93B52",
       },
       {
         title: "Proposed Restoration Zone",
         sub: `${metrics.reclaimed_detected_ha} ha active`,
         pos: new THREE.Vector3(-2.1, 1.05, -2.5),
-        accent: "#F5EFE6",
       },
     ];
   }, [data, stageSpec.label, stageSpec.year]);
@@ -221,14 +211,13 @@ export function Terrain3DViewer({
   const anchorsRef = useRef(calloutAnchors);
   anchorsRef.current = calloutAnchors;
 
-  // Initialize Three.js Scene
   useEffect(() => {
     const container = mountRef.current;
     if (!container || !data) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#16070B");
-    scene.fog = new THREE.FogExp2("#16070B", 0.032);
+    scene.background = new THREE.Color("#4D060B");
+    scene.fog = new THREE.FogExp2("#4D060B", 0.028);
 
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 460;
@@ -257,30 +246,28 @@ export function Terrain3DViewer({
     controls.autoRotateSpeed = 0.7;
     controlsRef.current = controls;
 
-    // Burgundy & Cream Studio Lighting
-    const ambient = new THREE.AmbientLight("#F5EFE6", 0.72);
+    // Dual-color studio lighting (#FFF0DC + #790B13)
+    const ambient = new THREE.AmbientLight("#FFF0DC", 0.8);
     scene.add(ambient);
 
-    const sunLight = new THREE.DirectionalLight("#FFF5EB", 1.55);
+    const sunLight = new THREE.DirectionalLight("#FFF0DC", 1.5);
     sunLight.position.set(10, 14, 8);
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight("#C93B52", 0.65);
+    const rimLight = new THREE.DirectionalLight("#790B13", 0.8);
     rimLight.position.set(-10, 6, -9);
     scene.add(rimLight);
 
-    // Subtle spatial grid underneath terrain
-    const grid = new THREE.GridHelper(14, 28, "#C93B52", "#3A1520");
+    const grid = new THREE.GridHelper(14, 28, "#FFF0DC", "#790B13");
     grid.position.y = -2.45;
     scene.add(grid);
 
-    // Primary Satellite-Draped Terrain Mesh (10x10 units, 88x88 segments)
     const planeGeo = new THREE.PlaneGeometry(10, 10, 88, 88);
     planeGeo.rotateX(-Math.PI / 2);
     terrainGeoRef.current = planeGeo;
 
     const terrainMat = new THREE.MeshStandardMaterial({
-      color: "#F5EFE6",
+      color: "#FFF0DC",
       roughness: 0.85,
       metalness: 0.08,
       side: THREE.DoubleSide,
@@ -290,26 +277,24 @@ export function Terrain3DViewer({
     const terrainMesh = new THREE.Mesh(planeGeo, terrainMat);
     scene.add(terrainMesh);
 
-    // Topographic Contour Wireframe Overlay
     const wireMat = new THREE.MeshBasicMaterial({
-      color: "#F5EFE6",
+      color: "#FFF0DC",
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.16,
     });
     wireframeMatRef.current = wireMat;
     const wireMesh = new THREE.Mesh(planeGeo, wireMat);
     wireMesh.position.y = 0.015;
     scene.add(wireMesh);
 
-    // Cross-section geological face (shown in Section preset)
     const wallGeo = new THREE.PlaneGeometry(10, 3.2);
     const wallMat = new THREE.MeshStandardMaterial({
-      color: "#3E1220",
+      color: "#790B13",
       roughness: 0.9,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
     });
     const wallMesh = new THREE.Mesh(wallGeo, wallMat);
     wallMesh.position.set(0, -1.1, 0);
@@ -317,17 +302,14 @@ export function Terrain3DViewer({
     scene.add(wallMesh);
     cutawayWallRef.current = wallMesh;
 
-    // 3D Environmental Block Model Group (Inventum3D-inspired voxels)
     const blockGroup = new THREE.Group();
     scene.add(blockGroup);
     blockGroupRef.current = blockGroup;
 
-    // Borehole / Environmental Monitoring Pins Group (Drill Collars)
     const collarGroup = new THREE.Group();
     scene.add(collarGroup);
     collarGroupRef.current = collarGroup;
 
-    // Sanctioned Legal Lease Boundary 3D Fence
     const leaseGroup = new THREE.Group();
     scene.add(leaseGroup);
     leaseGroupRef.current = leaseGroup;
@@ -353,7 +335,6 @@ export function Terrain3DViewer({
       controls.update();
       renderer.render(scene, camera);
 
-      // Update floating 3D->2D callout tag positions smoothly
       const w = container.clientWidth;
       const h = container.clientHeight;
       anchorsRef.current.forEach((anchor, idx) => {
@@ -393,7 +374,6 @@ export function Terrain3DViewer({
     };
   }, [data?.site.id]);
 
-  // Update Terrain Elevation + Block Voxels + Boreholes + Lease Fence when Site/Stage/Relief/Cutaway change
   useEffect(() => {
     const geo = terrainGeoRef.current;
     const blockGroup = blockGroupRef.current;
@@ -423,7 +403,7 @@ export function Terrain3DViewer({
       wallMesh.visible = isSection;
     }
 
-    // Rebuild 3D Environmental Block Model Voxels inside/around pit
+    // Strict #790B13 & #FFF0DC shaded block voxels
     while (blockGroup.children.length > 0) {
       const child = blockGroup.children[0] as THREE.Mesh;
       child.geometry.dispose();
@@ -432,23 +412,10 @@ export function Terrain3DViewer({
     }
 
     const boxGeo = new THREE.BoxGeometry(0.24, 0.18, 0.24);
-    const matActive = new THREE.MeshStandardMaterial({
-      color: "#C93B52",
-      emissive: "#5C1324",
-      roughness: 0.4,
-    });
-    const matRisk = new THREE.MeshStandardMaterial({
-      color: "#F59E0B",
-      roughness: 0.45,
-    });
-    const matReclaimed = new THREE.MeshStandardMaterial({
-      color: "#10B981",
-      roughness: 0.45,
-    });
-    const matWater = new THREE.MeshStandardMaterial({
-      color: "#38BDF8",
-      roughness: 0.3,
-    });
+    const matExcavation = new THREE.MeshStandardMaterial({ color: "#790B13", roughness: 0.4 });
+    const matBuffer = new THREE.MeshStandardMaterial({ color: "#A41923", roughness: 0.45 });
+    const matReclaimed = new THREE.MeshStandardMaterial({ color: "#FFF0DC", roughness: 0.4 });
+    const matWater = new THREE.MeshStandardMaterial({ color: "#3D0409", roughness: 0.3 });
 
     for (let gx = -8; gx <= 8; gx++) {
       for (let gz = -7; gz <= 7; gz++) {
@@ -463,10 +430,10 @@ export function Terrain3DViewer({
         if (d > 1.25) continue;
 
         const ySurf = computeElevation(nx, nz, data.site.id, stageSpec, reliefScale);
-        let mat = matActive;
+        let mat = matExcavation;
         if (d < 0.35 && stageSpec.stage >= 2) mat = matWater;
         else if (nx < -0.18 && nz < -0.1) mat = matReclaimed;
-        else if (d > 0.92) mat = matRisk;
+        else if (d > 0.92) mat = matBuffer;
 
         const voxel = new THREE.Mesh(boxGeo, mat);
         voxel.position.set(x, ySurf - 0.18, z);
@@ -474,7 +441,6 @@ export function Terrain3DViewer({
       }
     }
 
-    // Rebuild Monitoring Boreholes / Drill Collars
     while (collarGroup.children.length > 0) {
       const child = collarGroup.children[0] as THREE.Mesh;
       child.geometry.dispose();
@@ -484,8 +450,8 @@ export function Terrain3DViewer({
 
     const rodGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.45, 8);
     const tipGeo = new THREE.SphereGeometry(0.09, 10, 10);
-    const rodMat = new THREE.MeshBasicMaterial({ color: "#F5EFE6" });
-    const tipMat = new THREE.MeshBasicMaterial({ color: "#C93B52" });
+    const rodMat = new THREE.MeshBasicMaterial({ color: "#FFF0DC" });
+    const tipMat = new THREE.MeshBasicMaterial({ color: "#790B13" });
 
     const collarCoords = [
       [0.4, -0.2],
@@ -509,7 +475,6 @@ export function Terrain3DViewer({
       collarGroup.add(tip);
     });
 
-    // Rebuild Sanctioned Legal Lease Boundary 3D Fence from real coordinates
     while (leaseGroup.children.length > 0) {
       const child = leaseGroup.children[0] as THREE.Line;
       child.geometry.dispose();
@@ -529,14 +494,10 @@ export function Terrain3DViewer({
       pts.push(new THREE.Vector3(wx, wy, wz));
     });
     const fenceGeo = new THREE.BufferGeometry().setFromPoints(pts);
-    const fenceMat = new THREE.LineBasicMaterial({
-      color: "#C93B52",
-      linewidth: 2,
-    });
+    const fenceMat = new THREE.LineBasicMaterial({ color: "#FFF0DC" });
     leaseGroup.add(new THREE.Line(fenceGeo, fenceMat));
   }, [data, stageSpec, reliefScale, cameraPreset]);
 
-  // Toggle layer visibility cleanly without rebuilding meshes
   useEffect(() => {
     if (blockGroupRef.current) blockGroupRef.current.visible = showVoxels;
     if (collarGroupRef.current) collarGroupRef.current.visible = showBoreholes;
@@ -544,7 +505,6 @@ export function Terrain3DViewer({
     if (wireframeMatRef.current) wireframeMatRef.current.visible = showContours;
   }, [showVoxels, showBoreholes, showLeaseFence, showContours]);
 
-  // Apply Camera Preset transitions
   useEffect(() => {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
@@ -562,7 +522,6 @@ export function Terrain3DViewer({
     ctrl.update();
   }, [cameraPreset]);
 
-  // Load Satellite Texture via CORS-safe Blob URL -> Three.js Texture
   useEffect(() => {
     const mat = terrainMatRef.current;
     if (!mat || !resolvedTextureUrl) return;
@@ -638,8 +597,8 @@ export function Terrain3DViewer({
 
   if (!data) {
     return (
-      <div className="flex h-96 items-center justify-center rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/85">
-        <p className="font-mono text-sm text-[#CBBBAE]">
+      <div className="flex h-96 items-center justify-center rounded-2xl border border-[#FFF0DC]/20 bg-[#52060C]/90">
+        <p className="font-mono text-sm text-[#FFF0DC]/75">
           Initializing 3D WebGL Terrain Engine...
         </p>
       </div>
@@ -648,26 +607,25 @@ export function Terrain3DViewer({
 
   return (
     <div className="space-y-4">
-      {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE6]">
-            <Box className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FFF0DC]">
+            <Box className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
             3D Mine Terrain, Pit Stage &amp; Subsurface Twin — {data.site.name}
           </h3>
-          <p className="mt-0.5 text-xs text-[#CBBBAE]">
+          <p className="mt-0.5 text-xs text-[#FFF0DC]/75">
             Drag to orbit 360°, scroll to zoom, toggle subsurface environmental blocks &amp; monitoring boreholes, or scrub pit expansion stages.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 font-mono text-[11px] text-[#F5EFE6]">
+          <span className="rounded-full border border-[#FFF0DC]/30 bg-[#790B13] px-3 py-1 font-mono text-[11px] text-[#FFF0DC]">
             {loadingLive ? "Fetching Satellite..." : textureStatus}
           </span>
           <button
             type="button"
             onClick={handleDownloadSnapshot}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C93B52]/65 bg-[#9E1B32] px-3 py-1.5 text-xs font-semibold text-[#F5EFE6] transition hover:bg-[#C93B52]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-3.5 py-1.5 text-xs font-semibold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             Export 3D PNG
@@ -675,20 +633,18 @@ export function Terrain3DViewer({
           <button
             type="button"
             onClick={handleExportModelJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1.5 text-xs font-medium text-[#F5EFE6] transition hover:border-[#C93B52]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/30 bg-[#790B13] px-3.5 py-1.5 text-xs font-medium text-[#FFF0DC] transition hover:border-[#FFF0DC]"
           >
-            <Download className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Model JSON
           </button>
         </div>
       </div>
 
-      {/* Main Split Workspace: Controls Sidebar (left) + 3D WebGL Canvas (right) */}
       <div className="grid gap-4 lg:grid-cols-12">
-        {/* Left Interactive Controls (Urban-EXPORT + Inventum3D inspired) */}
-        <aside className="space-y-4 rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45 lg:col-span-4">
+        <aside className="space-y-4 rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35 lg:col-span-4">
           <div>
-            <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93B52]">
+            <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]/75">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               Satellite Surface Texture
             </p>
@@ -705,10 +661,10 @@ export function Terrain3DViewer({
                   key={key}
                   type="button"
                   onClick={() => setTextureSource(key)}
-                  className={`rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                  className={`rounded-full px-2.5 py-2 text-xs font-medium transition ${
                     textureSource === key
-                      ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                      : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52]"
+                      ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                      : "border border-[#FFF0DC]/22 bg-[#790B13]/75 text-[#FFF0DC] hover:border-[#FFF0DC]"
                   }`}
                 >
                   {label}
@@ -718,7 +674,7 @@ export function Terrain3DViewer({
           </div>
 
           <div>
-            <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93B52]">
+            <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]/75">
               <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
               Camera &amp; Section Mode
             </p>
@@ -734,10 +690,10 @@ export function Terrain3DViewer({
                   key={preset}
                   type="button"
                   onClick={() => setCameraPreset(preset)}
-                  className={`rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-full px-2 py-1.5 text-xs font-medium transition ${
                     cameraPreset === preset
-                      ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                      : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52]"
+                      ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                      : "border border-[#FFF0DC]/22 bg-[#790B13]/75 text-[#FFF0DC] hover:border-[#FFF0DC]"
                   }`}
                 >
                   {label}
@@ -748,10 +704,10 @@ export function Terrain3DViewer({
 
           <div>
             <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93B52]">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]/75">
                 Vertical Relief
               </span>
-              <span className="font-mono text-[#F5EFE6]">{reliefScale.toFixed(2)}x</span>
+              <span className="font-mono text-[#FFF0DC]">{reliefScale.toFixed(2)}x</span>
             </div>
             <input
               type="range"
@@ -760,13 +716,13 @@ export function Terrain3DViewer({
               step={0.05}
               value={reliefScale}
               onChange={(e) => setReliefScale(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer accent-[#C93B52]"
+              className="h-2 w-full cursor-pointer accent-[#FFF0DC]"
               aria-label="Vertical terrain relief scale"
             />
           </div>
 
-          <div className="space-y-2 border-t border-[#F5EFE6]/12 pt-3">
-            <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93B52]">
+          <div className="space-y-2 border-t border-[#FFF0DC]/15 pt-3">
+            <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]/75">
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               3D Spatial Layers
             </p>
@@ -782,47 +738,44 @@ export function Terrain3DViewer({
             ).map(([label, checked, setter]) => (
               <label
                 key={label}
-                className="flex cursor-pointer items-center justify-between rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 px-3 py-2 text-xs text-[#F5EFE6]"
+                className="flex cursor-pointer items-center justify-between rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/65 px-3 py-2 text-xs text-[#FFF0DC]"
               >
                 <span>{label}</span>
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={(e) => setter(e.target.checked)}
-                  className="h-4 w-4 accent-[#C93B52]"
+                  className="h-4 w-4 accent-[#FFF0DC]"
                 />
               </label>
             ))}
           </div>
 
-          {/* Subsurface Block Model Legend */}
-          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/90 p-3">
-            <p className="mb-2 font-mono text-[10px] font-semibold uppercase text-[#CBBBAE]">
+          <div className="rounded-xl border border-[#FFF0DC]/18 bg-[#3D0409] p-3">
+            <p className="mb-2 font-mono text-[10px] font-semibold uppercase text-[#FFF0DC]/75">
               Block Model Classification
             </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px] text-[#F5EFE6]/90">
+            <div className="grid grid-cols-2 gap-2 text-[11px] text-[#FFF0DC]">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#C93B52]" /> Active Excavation
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#FFF0DC]/40 bg-[#790B13]" /> Active Excavation
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" /> Buffer / Encroachment
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#FFF0DC]/40 bg-[#A41923]" /> Buffer Review
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#38BDF8]" /> Pit Lake / Water
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#FFF0DC]/40 bg-[#3D0409]" /> Pit Water Pool
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#10B981]" /> Reclaimed Bench
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#FFF0DC]" /> Reclaimed Bench
               </span>
             </div>
           </div>
         </aside>
 
-        {/* Right 3D WebGL Viewport + Floating Projected Labels */}
         <div className="space-y-4 lg:col-span-8">
-          <div className="relative h-[470px] w-full overflow-hidden rounded-2xl border border-[#F5EFE6]/18 bg-[#16070B] shadow-2xl shadow-black/60">
+          <div className="relative h-[470px] w-full overflow-hidden rounded-2xl border border-[#FFF0DC]/25 bg-[#4D060B] shadow-2xl shadow-black/50">
             <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
-            {/* Projected 3D Callout Tags */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               {calloutAnchors.map((anchor, idx) => (
                 <div
@@ -831,51 +784,48 @@ export function Terrain3DViewer({
                     calloutRefs.current[idx] = el;
                   }}
                   style={{ opacity: 0 }}
-                  className="absolute left-0 top-0 rounded-lg border border-[#F5EFE6]/30 bg-[#16070B]/90 px-2.5 py-1 text-[10px] shadow-lg backdrop-blur-sm transition-opacity duration-150"
+                  className="absolute left-0 top-0 rounded-lg border border-[#FFF0DC]/45 bg-[#52060C]/95 px-2.5 py-1 text-[10px] shadow-lg backdrop-blur-sm transition-opacity duration-150"
                 >
-                  <p className="font-semibold text-[#F5EFE6]">{anchor.title}</p>
-                  <p className="font-mono text-[9px] text-[#C93B52]">{anchor.sub}</p>
+                  <p className="font-semibold text-[#FFF0DC]">{anchor.title}</p>
+                  <p className="font-mono text-[9px] text-[#FFF0DC]/75">{anchor.sub}</p>
                 </div>
               ))}
             </div>
 
-            {/* Top-Left HUD Badge */}
             <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5EFE6]/25 bg-[#16070B]/90 px-3 py-1 font-mono text-[11px] font-semibold text-[#F5EFE6]">
-                <Sparkles className="h-3 w-3 text-[#C93B52]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-3 py-1 font-mono text-[11px] font-semibold text-[#790B13]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
                 {stageSpec.label} ({stageSpec.year})
               </span>
-              <span className="rounded-full border border-[#C93B52]/45 bg-[#220B12]/90 px-2.5 py-1 font-mono text-[10px] text-[#CBBBAE]">
+              <span className="rounded-full border border-[#FFF0DC]/30 bg-[#52060C]/90 px-2.5 py-1 font-mono text-[10px] text-[#FFF0DC]">
                 {cameraPreset === "section"
                   ? "Geological Cross-Section Active"
                   : "WebGL 3D Interactive Orbit"}
               </span>
             </div>
 
-            {/* Reset Camera Button */}
             <button
               type="button"
               onClick={() => setCameraPreset("oblique")}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-lg border border-[#F5EFE6]/20 bg-[#16070B]/90 px-2.5 py-1.5 text-[11px] font-medium text-[#F5EFE6] hover:border-[#C93B52]"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full border border-[#FFF0DC]/30 bg-[#52060C]/90 px-3 py-1.5 text-[11px] font-medium text-[#FFF0DC] hover:border-[#FFF0DC]"
             >
-              <RotateCcw className="h-3 w-3 text-[#C93B52]" aria-hidden="true" />
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reset View
             </button>
           </div>
 
-          {/* Pit Stage Progression Scrubber (Inventum3D Stage 1 -> Stage 3 -> Final inspired) */}
-          <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+          <div className="rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5EFE6]">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#FFF0DC]">
                   Excavation Stage Progression ({stageSpec.year} — {stageSpec.label})
                 </h4>
-                <p className="text-xs text-[#CBBBAE]">{stageSpec.description}</p>
+                <p className="text-xs text-[#FFF0DC]/75">{stageSpec.description}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C93B52]/65 bg-[#9E1B32] px-3 py-1.5 text-xs font-semibold text-[#F5EFE6] transition hover:bg-[#C93B52]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-4 py-1.5 text-xs font-semibold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
               >
                 {isPlaying ? (
                   <>
@@ -900,8 +850,8 @@ export function Terrain3DViewer({
                   }}
                   className={`rounded-lg px-2 py-2 text-center text-[11px] font-medium transition ${
                     stageIndex === idx
-                      ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                      : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#CBBBAE] hover:border-[#C93B52]"
+                      ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                      : "border border-[#FFF0DC]/20 bg-[#790B13]/75 text-[#FFF0DC]/85 hover:border-[#FFF0DC]"
                   }`}
                 >
                   <div className="font-mono text-[10px] opacity-85">{st.year}</div>

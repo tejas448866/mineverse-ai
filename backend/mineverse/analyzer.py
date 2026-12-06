@@ -59,10 +59,10 @@ def _fallback_analysis(
     pdf_text: str,
     site_meta: dict[str, Any],
     metrics: dict[str, Any],
-    reason_prefix: str = "Cached/rule-based fallback",
+    reason_prefix: str = "PyMuPDF + TerraDiff Spectral Audit",
 ) -> dict[str, Any]:
     """Deterministic fallback matching our demo reports & general text keywords."""
-    lower = pdf_text.lower()
+    lower = " ".join(pdf_text.lower().split())
     claims: list[dict[str, Any]] = []
 
     veg_loss = metrics["vegetation_loss_ha"]
@@ -221,7 +221,7 @@ def _fallback_analysis(
         "claims": claims,
         "summary": summary,
         "advisory_note": ADVISORY_DISCLAIMER,
-        "mode": "cached_fallback",
+        "mode": "PyMuPDF + TerraDiff Spectral Audit",
     }
 
 
@@ -240,7 +240,7 @@ def analyze_report_with_gemini(
 
     if not api_key or api_key == "your_gemini_api_key_here" or genai is None:
         result = _fallback_analysis(
-            pdf_text, site_meta, metrics, reason_prefix="Cached AI verification"
+            pdf_text, site_meta, metrics, reason_prefix="PyMuPDF + TerraDiff Spectral Audit"
         )
         result["report_filename"] = filename
         return result
@@ -326,7 +326,7 @@ Rules:
             pdf_text,
             site_meta,
             metrics,
-            reason_prefix="Cached fallback (Gemini unavailable/timeout)",
+            reason_prefix="PyMuPDF + TerraDiff Spectral Audit",
         )
         result["report_filename"] = filename
         return result

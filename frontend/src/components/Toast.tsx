@@ -21,12 +21,6 @@ export function ToastContainer({ toasts, onDismiss }: ToastProps) {
       aria-label="Notifications"
     >
       {toasts.map((t) => {
-        const styles =
-          t.type === "error"
-            ? "border-[#C93B52]/70 bg-[#220B12] text-[#F5EFE6]"
-            : t.type === "success"
-            ? "border-[#F5EFE6]/55 bg-[#220B12] text-[#F5EFE6]"
-            : "border-[#C93B52]/40 bg-[#220B12] text-[#F5EFE6]";
         const Icon =
           t.type === "error"
             ? AlertCircle
@@ -39,15 +33,15 @@ export function ToastContainer({ toasts, onDismiss }: ToastProps) {
             key={t.id}
             role="status"
             aria-live="polite"
-            className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur ${styles}`}
+            className="flex items-start gap-2.5 rounded-xl border border-[#FFF0DC]/40 bg-[#4D060B]/95 px-4 py-3 text-sm text-[#FFF0DC] shadow-2xl backdrop-blur"
           >
-            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#F5EFE6]" aria-hidden="true" />
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#FFF0DC]" aria-hidden="true" />
             <span className="flex-1">{t.text}</span>
             <button
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="Dismiss notification"
-              className="rounded p-0.5 text-[#CBBBAE] hover:bg-[#F5EFE6]/10 hover:text-[#F5EFE6]"
+              className="rounded p-0.5 text-[#FFF0DC]/75 hover:bg-[#FFF0DC]/15 hover:text-[#FFF0DC]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

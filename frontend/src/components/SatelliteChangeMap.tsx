@@ -64,12 +64,10 @@ export function SatelliteChangeMap({
   const [showCommunity, setShowCommunity] = useState(true);
   const [imageryMode, setImageryMode] = useState<ImagerySourceMode>("live_s2");
 
-  const handleRefreshLive = onRefreshLive;
-
   if (loading || !data) {
     return (
-      <div className="flex h-96 items-center justify-center rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/80">
-        <p className="font-mono text-sm text-[#CBBBAE]">
+      <div className="flex h-96 items-center justify-center rounded-2xl border border-[#FFF0DC]/20 bg-[#52060C]/90">
+        <p className="font-mono text-sm text-[#FFF0DC]/75">
           Loading Sentinel-1 SAR &amp; Sentinel-2 layers...
         </p>
       </div>
@@ -132,15 +130,15 @@ export function SatelliteChangeMap({
       {(sar || legality) && (
         <div className="grid gap-3 md:grid-cols-3">
           {sar && (
-            <div className="rounded-xl border border-[#F5EFE6]/14 bg-[#220B12]/90 p-3.5">
-              <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-[#C93B52]">
-                <Radar className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="rounded-xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-3.5">
+              <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-[#FFF0DC]/75">
+                <Radar className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
                 Sentinel-1 Cloud-Free SAR
               </p>
-              <p className="mt-1 font-mono text-lg font-bold text-[#F5EFE6]">
+              <p className="mt-1 font-mono text-lg font-bold text-[#FFF0DC]">
                 VV {sar.vv_change_db} dB • VH {sar.vh_change_db} dB
               </p>
-              <p className="mt-0.5 text-[11px] text-[#CBBBAE]">
+              <p className="mt-0.5 text-[11px] text-[#FFF0DC]/75">
                 {sar.clearing_confirmed
                   ? "Exceeds -2.0 dB structural clearing threshold"
                   : "Below -2.0 dB clearing threshold"}
@@ -149,26 +147,26 @@ export function SatelliteChangeMap({
           )}
 
           {legality && (
-            <div className="rounded-xl border border-[#C93B52]/40 bg-[#220B12]/90 p-3.5">
-              <p className="font-mono text-[11px] font-semibold uppercase text-[#C93B52]">
+            <div className="rounded-xl border border-[#FFF0DC]/35 bg-[#52060C]/90 p-3.5">
+              <p className="font-mono text-[11px] font-semibold uppercase text-[#FFF0DC]/75">
                 Legal Lease Boundary Overlay
               </p>
-              <p className="mt-1 text-sm font-bold text-[#F5EFE6]">{legality.label}</p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#CBBBAE]">
+              <p className="mt-1 text-sm font-bold text-[#FFF0DC]">{legality.label}</p>
+              <p className="mt-0.5 font-mono text-[11px] text-[#FFF0DC]/75">
                 Inside: {legality.inside_lease_ha} ha • Outside: {legality.outside_boundary_ha} ha
               </p>
             </div>
           )}
 
           {governance?.data_confidence && (
-            <div className="rounded-xl border border-[#F5EFE6]/14 bg-[#220B12]/90 p-3.5">
-              <p className="font-mono text-[11px] font-semibold uppercase text-[#C93B52]">
+            <div className="rounded-xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-3.5">
+              <p className="font-mono text-[11px] font-semibold uppercase text-[#FFF0DC]/75">
                 Multi-Sensor Confidence
               </p>
-              <p className="mt-1 font-mono text-lg font-bold text-[#F5EFE6]">
+              <p className="mt-1 font-mono text-lg font-bold text-[#FFF0DC]">
                 {governance.data_confidence.score_pct}% ({governance.data_confidence.label})
               </p>
-              <p className="mt-0.5 text-[11px] text-[#CBBBAE]">
+              <p className="mt-0.5 text-[11px] text-[#FFF0DC]/75">
                 Fused Sentinel-1 SAR + Sentinel-2 L2A + Lease GeoJSON
               </p>
             </div>
@@ -180,31 +178,31 @@ export function SatelliteChangeMap({
       {site.nearest_community.distance_km <= 2.5 && (
         <div
           role="note"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C93B52]/45 bg-[#9E1B32]/20 px-4 py-2.5 text-xs text-[#F5EFE6]"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFF0DC]/40 bg-[#52060C] px-4 py-2.5 text-xs text-[#FFF0DC]"
         >
           <span className="flex items-center gap-2 font-medium">
-            <AlertTriangle className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
             Community Proximity Note: {site.nearest_community.name} is{" "}
-            <strong className="font-mono text-[#F5EFE6]">
+            <strong className="font-mono text-[#FFF0DC]">
               {site.nearest_community.distance_km} km
             </strong>{" "}
             from detected disturbance.
           </span>
-          <span className="rounded-full border border-[#F5EFE6]/30 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#F5EFE6]">
+          <span className="rounded-full border border-[#FFF0DC]/40 bg-[#790B13] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FFF0DC]">
             {site.data_label}
           </span>
         </div>
       )}
 
       {/* Before / After Swipe Comparison */}
-      <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+      <div className="rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE6]">
-              <SlidersHorizontal className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FFF0DC]">
+              <SlidersHorizontal className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
               Before / After Satellite Swipe (2020 vs. 2026)
             </h3>
-            <p className="text-xs text-[#CBBBAE]">
+            <p className="text-xs text-[#FFF0DC]/75">
               Drag the slider to compare historical baseline (left) with recent satellite imagery &amp; change mask (right).
             </p>
           </div>
@@ -213,10 +211,10 @@ export function SatelliteChangeMap({
               type="button"
               onClick={() => setImageryMode("live_s2")}
               disabled={!liveReady}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 effectiveMode === "live_s2"
-                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52] disabled:opacity-45"
+                  ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                  : "border border-[#FFF0DC]/25 bg-[#790B13]/80 text-[#FFF0DC] hover:border-[#FFF0DC] disabled:opacity-45"
               }`}
             >
               Live Sentinel-2
@@ -225,10 +223,10 @@ export function SatelliteChangeMap({
               type="button"
               onClick={() => setImageryMode("live_s1")}
               disabled={!liveFeed?.images.s1_vv}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 effectiveMode === "live_s1"
-                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52] disabled:opacity-45"
+                  ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                  : "border border-[#FFF0DC]/25 bg-[#790B13]/80 text-[#FFF0DC] hover:border-[#FFF0DC] disabled:opacity-45"
               }`}
             >
               Live Sentinel-1 SAR
@@ -236,21 +234,21 @@ export function SatelliteChangeMap({
             <button
               type="button"
               onClick={() => setImageryMode("terradiff")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 effectiveMode === "terradiff"
-                  ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                  : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/80 hover:border-[#C93B52]"
+                  ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                  : "border border-[#FFF0DC]/25 bg-[#790B13]/80 text-[#FFF0DC] hover:border-[#FFF0DC]"
               }`}
             >
               TerraDiff Mask
             </button>
-            <span className="rounded-full border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 font-mono text-xs font-medium text-[#F5EFE6]">
+            <span className="rounded-full border border-[#FFF0DC]/25 bg-[#3D0409] px-3 py-1 font-mono text-xs font-medium text-[#FFF0DC]">
               Split: {swipePct}%
             </span>
           </div>
         </div>
 
-        <div className="relative mx-auto h-64 w-full overflow-hidden rounded-xl border border-[#F5EFE6]/18 bg-[#16070B] sm:h-72">
+        <div className="relative mx-auto h-64 w-full overflow-hidden rounded-xl border border-[#FFF0DC]/25 bg-[#3D0409] sm:h-72">
           <img
             src={afterImgUrl}
             alt={`Recent satellite view of ${site.name}`}
@@ -276,20 +274,20 @@ export function SatelliteChangeMap({
           </div>
 
           <div
-            className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#F5EFE6] shadow-[0_0_10px_#C93B52]"
+            className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#FFF0DC] shadow-[0_0_12px_#FFF0DC]"
             style={{ left: `${swipePct}%` }}
           />
 
-          <span className="pointer-events-none absolute left-3 top-3 rounded bg-[#16070B]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#F5EFE6]">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-[#FFF0DC]/35 bg-[#52060C]/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FFF0DC]">
             {leftBadge}
           </span>
-          <span className="pointer-events-none absolute right-3 top-3 rounded bg-[#16070B]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#C93B52]">
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#790B13]">
             {rightBadge}
           </span>
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <label htmlFor="swipe-slider" className="text-xs font-medium text-[#F5EFE6]/85">
+          <label htmlFor="swipe-slider" className="text-xs font-medium text-[#FFF0DC]/85">
             Swipe:
           </label>
           <input
@@ -300,24 +298,24 @@ export function SatelliteChangeMap({
             value={swipePct}
             onChange={(e) => setSwipePct(Number(e.target.value))}
             aria-label="Before and after satellite comparison slider"
-            className="h-2 w-full cursor-pointer accent-[#C93B52]"
+            className="h-2 w-full cursor-pointer accent-[#FFF0DC]"
           />
         </div>
       </div>
 
       {/* Live Copernicus STAC Telemetry Strip */}
-      <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+      <div className="rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Satellite className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-[#F5EFE6]">
+            <Satellite className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-[#FFF0DC]">
               Live Copernicus Sentinel-1 &amp; Sentinel-2 Feed
             </h3>
             <span
               className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                 liveFeed?.status === "live"
-                  ? "border-[#F5EFE6]/30 bg-[#9E1B32]/25 text-[#F5EFE6]"
-                  : "border-[#F5EFE6]/15 bg-[#16070B] text-[#CBBBAE]"
+                  ? "border-[#FFF0DC] bg-[#FFF0DC] text-[#790B13]"
+                  : "border-[#FFF0DC]/25 bg-[#790B13] text-[#FFF0DC]"
               }`}
             >
               {loadingLive
@@ -329,83 +327,83 @@ export function SatelliteChangeMap({
           </div>
           <button
             type="button"
-            onClick={handleRefreshLive}
+            onClick={onRefreshLive}
             disabled={loadingLive}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EFE6]/20 bg-[#16070B] px-3 py-1 text-xs font-medium text-[#F5EFE6] transition hover:border-[#C93B52] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/30 bg-[#790B13] px-3 py-1 text-xs font-medium text-[#FFF0DC] transition hover:border-[#FFF0DC] disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#C93B52] ${loadingLive ? "animate-spin" : ""}`} aria-hidden="true" />
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingLive ? "animate-spin" : ""}`} aria-hidden="true" />
             Refresh Live Pass
           </button>
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
-          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
-            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+          <div className="rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/70 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#FFF0DC]/75">
               Sentinel-2 Optical (2020 Baseline)
             </p>
             {s2BeforeScene ? (
               <>
-                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s2BeforeScene.id}>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#FFF0DC]" title={s2BeforeScene.id}>
                   {s2BeforeScene.id}
                 </p>
-                <p className="mt-1 text-[11px] text-[#CBBBAE]">
-                  Date: <span className="font-mono text-[#F5EFE6]">{s2BeforeScene.date}</span> • Cloud:{" "}
-                  <span className="font-mono text-[#F5EFE6]">{s2BeforeScene.cloud_cover_pct}%</span>
+                <p className="mt-1 text-[11px] text-[#FFF0DC]/80">
+                  Date: <span className="font-mono text-[#FFF0DC]">{s2BeforeScene.date}</span> • Cloud:{" "}
+                  <span className="font-mono text-[#FFF0DC]">{s2BeforeScene.cloud_cover_pct}%</span>
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#FFF0DC]/65">
                   {liveFeed?.sentinel2_before.count} scenes • Bands: {s2BeforeScene.bands.slice(0, 6).join(", ")}
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-xs text-[#CBBBAE]">
+              <p className="mt-1 text-xs text-[#FFF0DC]/75">
                 {loadingLive ? "Fetching 2020 baseline scene..." : "Using cached TerraDiff baseline."}
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
-            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+          <div className="rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/70 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#FFF0DC]/75">
               Sentinel-2 Optical (Latest Pass)
             </p>
             {s2AfterScene ? (
               <>
-                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s2AfterScene.id}>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#FFF0DC]" title={s2AfterScene.id}>
                   {s2AfterScene.id}
                 </p>
-                <p className="mt-1 text-[11px] text-[#CBBBAE]">
-                  Date: <span className="font-mono text-[#F5EFE6]">{s2AfterScene.date}</span> • Cloud:{" "}
-                  <span className="font-mono text-[#F5EFE6]">{s2AfterScene.cloud_cover_pct}%</span>
+                <p className="mt-1 text-[11px] text-[#FFF0DC]/80">
+                  Date: <span className="font-mono text-[#FFF0DC]">{s2AfterScene.date}</span> • Cloud:{" "}
+                  <span className="font-mono text-[#FFF0DC]">{s2AfterScene.cloud_cover_pct}%</span>
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#FFF0DC]/65">
                   {liveFeed?.sentinel2_after.count} scenes • Tile {s2AfterScene.mgrs_tile || "MGRS"}
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-xs text-[#CBBBAE]">
+              <p className="mt-1 text-xs text-[#FFF0DC]/75">
                 {loadingLive ? "Fetching recent Sentinel-2 scene..." : "Using cached TerraDiff scene."}
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3">
-            <p className="font-mono text-[10px] font-semibold uppercase text-[#C93B52]">
+          <div className="rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/70 p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase text-[#FFF0DC]/75">
               Sentinel-1 SAR Radar (All-Weather)
             </p>
             {s1Scene ? (
               <>
-                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#F5EFE6]" title={s1Scene.id}>
+                <p className="mt-1 truncate font-mono text-xs font-semibold text-[#FFF0DC]" title={s1Scene.id}>
                   {s1Scene.id}
                 </p>
-                <p className="mt-1 text-[11px] text-[#CBBBAE]">
-                  Date: <span className="font-mono text-[#F5EFE6]">{s1Scene.date}</span> • Mode:{" "}
-                  <span className="font-mono text-[#F5EFE6]">{s1Scene.instrument_mode}</span>
+                <p className="mt-1 text-[11px] text-[#FFF0DC]/80">
+                  Date: <span className="font-mono text-[#FFF0DC]">{s1Scene.date}</span> • Mode:{" "}
+                  <span className="font-mono text-[#FFF0DC]">{s1Scene.instrument_mode}</span>
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[10px] text-[#CBBBAE]/85">
+                <p className="mt-0.5 truncate font-mono text-[10px] text-[#FFF0DC]/65">
                   {liveFeed?.sentinel1_sar.count} scenes • Pols: {s1Scene.polarizations.join(", ")}
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-xs text-[#CBBBAE]">
+              <p className="mt-1 text-xs text-[#FFF0DC]/75">
                 {loadingLive ? "Fetching Sentinel-1 radar pass..." : "Using cached SAR backscatter metrics."}
               </p>
             )}
@@ -414,10 +412,10 @@ export function SatelliteChangeMap({
       </div>
 
       {/* Geospatial Legal Boundary + Community Impact Map */}
-      <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+      <div className="rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE6]">
-            <Layers className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FFF0DC]">
+            <Layers className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
             Legal Lease Boundary &amp; Community Impact Map
           </h3>
 
@@ -439,10 +437,10 @@ export function SatelliteChangeMap({
                   setShowOverlayOnMap(key !== "none");
                 }}
                 aria-pressed={overlayMode === key}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   overlayMode === key
-                    ? "border border-[#F5EFE6]/35 bg-[#9E1B32] font-semibold text-[#F5EFE6]"
-                    : "border border-[#F5EFE6]/15 bg-[#16070B] text-[#F5EFE6]/85 hover:border-[#C93B52]"
+                    ? "border border-[#FFF0DC] bg-[#FFF0DC] font-semibold text-[#790B13]"
+                    : "border border-[#FFF0DC]/25 bg-[#790B13]/80 text-[#FFF0DC] hover:border-[#FFF0DC]"
                 }`}
               >
                 {label}
@@ -451,25 +449,25 @@ export function SatelliteChangeMap({
             <button
               type="button"
               onClick={() => setShowOverlayOnMap((v) => !v)}
-              className="ml-1 inline-flex items-center gap-1 rounded-lg border border-[#F5EFE6]/15 bg-[#16070B] px-2.5 py-1 text-xs text-[#F5EFE6] hover:border-[#C93B52]"
+              className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#FFF0DC]/25 bg-[#3D0409] px-3 py-1 text-xs text-[#FFF0DC] hover:border-[#FFF0DC]"
               aria-pressed={showOverlayOnMap}
             >
-              <Eye className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+              <Eye className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
               {showOverlayOnMap ? "Mask On" : "Mask Off"}
             </button>
             <button
               type="button"
               onClick={() => setShowCommunity((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#F5EFE6]/15 bg-[#16070B] px-2.5 py-1 text-xs text-[#F5EFE6] hover:border-[#C93B52]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#FFF0DC]/25 bg-[#3D0409] px-3 py-1 text-xs text-[#FFF0DC] hover:border-[#FFF0DC]"
               aria-pressed={showCommunity}
             >
-              <Users className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+              <Users className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
               {showCommunity ? "Communities On" : "Communities Off"}
             </button>
           </div>
         </div>
 
-        <div className="h-80 w-full overflow-hidden rounded-xl border border-[#F5EFE6]/18">
+        <div className="h-80 w-full overflow-hidden rounded-xl border border-[#FFF0DC]/25">
           <MapContainer
             center={site.center}
             zoom={13}
@@ -484,18 +482,19 @@ export function SatelliteChangeMap({
             <ImageOverlay
               url={afterImgUrl}
               bounds={site.bounds}
-              opacity={0.78}
+              opacity={0.8}
             />
             {showOverlayOnMap && activeOverlayUrl && (
-              <ImageOverlay url={activeOverlayUrl} bounds={site.bounds} opacity={0.85} />
+              <ImageOverlay url={activeOverlayUrl} bounds={site.bounds} opacity={0.78} />
             )}
             <Polygon
               positions={site.lease_boundary}
               pathOptions={{
-                color: "#C93B52",
-                weight: 2.5,
+                color: "#790B13",
+                weight: 3,
                 dashArray: "6 4",
-                fillOpacity: 0.06,
+                fillColor: "#FFF0DC",
+                fillOpacity: 0.08,
               }}
             >
               <Popup>
@@ -514,10 +513,10 @@ export function SatelliteChangeMap({
                   center={asset.coords}
                   radius={9}
                   pathOptions={{
-                    color: "#F5EFE6",
+                    color: "#FFF0DC",
                     weight: 2,
-                    fillColor: asset.needs_assessment ? "#C93B52" : "#220B12",
-                    fillOpacity: 0.9,
+                    fillColor: asset.needs_assessment ? "#790B13" : "#3D0409",
+                    fillOpacity: 0.92,
                   }}
                 >
                   <Popup>
@@ -551,17 +550,17 @@ export function SatelliteChangeMap({
               <div
                 key={item.key}
                 role="listitem"
-                className="flex items-center gap-3 rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3"
+                className="flex items-center gap-3 rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/70 p-3"
               >
                 <span
-                  className={`h-8 w-8 shrink-0 rounded-lg border border-white/20 ${swatchClass}`}
+                  className={`h-8 w-8 shrink-0 rounded-lg border border-[#FFF0DC]/40 ${swatchClass}`}
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[#F5EFE6]">{item.label}</p>
-                  <p className="text-[11px] text-[#CBBBAE]">
+                  <p className="truncate text-xs font-semibold text-[#FFF0DC]">{item.label}</p>
+                  <p className="text-[11px] text-[#FFF0DC]/75">
                     Pattern: {item.pattern} •{" "}
-                    <span className="font-mono font-semibold text-[#F5EFE6]">
+                    <span className="font-mono font-semibold text-[#FFF0DC]">
                       {item.hectares} ha
                     </span>
                   </p>
@@ -573,26 +572,26 @@ export function SatelliteChangeMap({
 
         {/* Nearby Community Impact Cards */}
         {community.length > 0 && (
-          <div className="mt-4 border-t border-[#F5EFE6]/12 pt-4">
-            <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#CBBBAE]">
-              <Users className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+          <div className="mt-4 border-t border-[#FFF0DC]/15 pt-4">
+            <h4 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FFF0DC]/75">
+              <Users className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
               Nearby Community, Water &amp; Farmland Receptors
             </h4>
             <div className="grid gap-3 sm:grid-cols-3">
               {community.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-xl border border-[#F5EFE6]/12 bg-[#16070B]/85 p-3"
+                  className="rounded-xl border border-[#FFF0DC]/18 bg-[#790B13]/65 p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#F5EFE6]">{c.name}</span>
-                    <span className="rounded-full border border-[#C93B52]/50 bg-[#9E1B32]/20 px-2 py-0.5 font-mono text-[10px] text-[#F5EFE6]">
+                    <span className="text-xs font-semibold text-[#FFF0DC]">{c.name}</span>
+                    <span className="rounded-full border border-[#FFF0DC]/35 bg-[#52060C] px-2 py-0.5 font-mono text-[10px] text-[#FFF0DC]">
                       {c.category} • {c.distance_km} km
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-[#CBBBAE]">{c.concern}</p>
+                  <p className="mt-1.5 text-[11px] text-[#FFF0DC]/75">{c.concern}</p>
                   {c.needs_assessment && (
-                    <p className="mt-1.5 font-mono text-[10px] font-semibold text-[#C93B52]">
+                    <p className="mt-1.5 font-mono text-[10px] font-semibold text-[#FFF0DC]">
                       Priority Environmental Assessment
                     </p>
                   )}
@@ -605,53 +604,54 @@ export function SatelliteChangeMap({
 
       {/* Multi-Year Environmental History Timeline */}
       {timeline.length > 0 && (
-        <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-4 shadow-lg shadow-black/45">
+        <div className="rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-4 shadow-xl shadow-black/35">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE6]">
-                <TrendingDown className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FFF0DC]">
+                <TrendingDown className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
                 Environmental History Timeline (2020 → 2026)
               </h3>
-              <p className="text-xs text-[#CBBBAE]">
+              <p className="text-xs text-[#FFF0DC]/75">
                 Multi-year trajectory of Sentinel-2 NDVI canopy health vs. newly exposed bare land (ha).
               </p>
             </div>
-            <span className="font-mono text-[11px] text-[#CBBBAE]">7-Year Trajectory</span>
+            <span className="font-mono text-[11px] text-[#FFF0DC]/75">7-Year Trajectory</span>
           </div>
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={timeline}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(245, 239, 230, 0.09)" />
-                <XAxis dataKey="year" stroke="#CBBBAE" fontSize={12} />
-                <YAxis yAxisId="left" stroke="#F5EFE6" fontSize={11} domain={[0, 0.8]} />
-                <YAxis yAxisId="right" orientation="right" stroke="#C93B52" fontSize={11} unit=" ha" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 240, 220, 0.14)" />
+                <XAxis dataKey="year" stroke="#FFF0DC" fontSize={12} />
+                <YAxis yAxisId="left" stroke="#FFF0DC" fontSize={11} domain={[0, 0.8]} />
+                <YAxis yAxisId="right" orientation="right" stroke="rgba(255, 240, 220, 0.72)" fontSize={11} unit=" ha" />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#16070B",
-                    borderColor: "rgba(201, 59, 82, 0.55)",
+                    backgroundColor: "#4D060B",
+                    borderColor: "rgba(255, 240, 220, 0.45)",
                     borderRadius: "0.75rem",
-                    color: "#F5EFE6",
+                    color: "#FFF0DC",
                   }}
                 />
-                <Legend />
+                <Legend wrapperStyle={{ color: "#FFF0DC" }} />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="ndvi_index"
                   name="NDVI Vegetation Index"
-                  stroke="#F5EFE6"
+                  stroke="#FFF0DC"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#F5EFE6" }}
+                  dot={{ r: 3, fill: "#FFF0DC" }}
                 />
                 <Line
                   yAxisId="right"
                   type="monotone"
                   dataKey="bare_land_ha"
                   name="Bare / Excavated Land (ha)"
-                  stroke="#C93B52"
+                  stroke="rgba(255, 240, 220, 0.65)"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#C93B52" }}
+                  strokeDasharray="6 4"
+                  dot={{ r: 3, fill: "#FFF0DC" }}
                 />
               </LineChart>
             </ResponsiveContainer>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   Bell,
   Bot,
   Box,
@@ -10,6 +11,7 @@ import {
   Layers,
   LogOut,
   MapPin,
+  Radar,
   Satellite,
   Search,
   ShieldAlert,
@@ -25,7 +27,6 @@ import { SatelliteChangeMap } from "./components/SatelliteChangeMap";
 import { ScoreGauge } from "./components/ScoreGauge";
 import { Terrain3DViewer } from "./components/Terrain3DViewer";
 import { ToastContainer, type ToastMessage } from "./components/Toast";
-import SpecularButton from "./components/reactbits/SpecularButton";
 import SwarmCursor from "./components/reactbits/SwarmCursor";
 import TechText from "./components/reactbits/TechText";
 import {
@@ -255,66 +256,94 @@ export function App() {
   const gov = changeMap?.governance ?? currentSite?.governance;
 
   return (
-    <div className="duotone-grid min-h-screen text-[#F5EFE6]">
-      {/* Sticky Burgundy & Cream Header */}
-      <header className="sticky top-0 z-40 border-b border-[#F5EFE6]/14 bg-[#16070B]/92 backdrop-blur-xl">
+    <div className="duotone-grid min-h-screen text-[#FFF0DC]">
+      {/* Image-3 & Assay Inspired Clean Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#FFF0DC]/20 bg-[#790B13]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#F5EFE6]/25 bg-[#9E1B32] text-[#F5EFE6] shadow-[0_0_20px_rgba(158,27,50,0.45)]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#FFF0DC]/45 bg-[#FFF0DC] text-[#790B13]">
               <Layers className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-[#F5EFE6]">
+              <h1 className="text-base font-bold tracking-tight text-[#FFF0DC]">
                 MINEVERSE AI
               </h1>
-              <p className="font-mono text-[11px] font-medium text-[#C93B52]">
-                Powered by TerraDiff • Smart Environmental Investigation
+              <p className="text-[11px] font-medium text-[#FFF0DC]/75">
+                Powered by TerraDiff • ESA Copernicus + Assay Audit
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5EFE6]/20 bg-[#220B12] px-3 py-1 font-mono text-[11px] text-[#F5EFE6]">
+          {/* Clean Top Nav Links */}
+          <nav aria-label="Primary sections" className="hidden items-center gap-5 text-xs font-semibold uppercase tracking-wider lg:flex">
+            {(
+              [
+                ["map", "Satellite"],
+                ["terrain3d", "3D Twin"],
+                ["checker", "Evidence Audit"],
+                ["simulator", "Restoration"],
+                ["assistant", "Ask AI"],
+              ] as const
+            ).map(([tabKey, navLabel]) => (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => setActiveTab(tabKey)}
+                className={`transition ${
+                  activeTab === tabKey
+                    ? "text-[#FFF0DC] underline decoration-[#FFF0DC] decoration-2 underline-offset-8"
+                    : "text-[#FFF0DC]/65 hover:text-[#FFF0DC]"
+                }`}
+              >
+                {navLabel}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/30 bg-[#52060C] px-3 py-1 font-mono text-xs text-[#FFF0DC]">
               <span
                 className={`h-2 w-2 rounded-full ${
                   backendOnline === true
-                    ? "bg-[#F5EFE6] shadow-[0_0_8px_#F5EFE6]"
-                    : backendOnline === false
-                    ? "bg-[#C93B52]/50"
-                    : "animate-pulse bg-[#C93B52]"
+                    ? "bg-[#FFF0DC] shadow-[0_0_8px_#FFF0DC]"
+                    : "animate-pulse bg-[#FFF0DC]/50"
                 }`}
               />
-              {backendOnline === true
-                ? "Backend Live"
-                : backendOnline === false
-                ? "API Offline"
-                : "Checking..."}
+              {backendOnline === true ? "Live" : "Offline"}
             </span>
 
             <button
               type="button"
               onClick={() => setSwarmEnabled((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 swarmEnabled
-                  ? "border-[#C93B52]/65 bg-[#9E1B32]/25 text-[#F5EFE6]"
-                  : "border-[#F5EFE6]/15 bg-[#220B12] text-[#CBBBAE]"
+                  ? "border-[#FFF0DC] bg-[#FFF0DC] text-[#790B13]"
+                  : "border-[#FFF0DC]/25 bg-[#52060C] text-[#FFF0DC]"
               }`}
-              title="Toggle WebGL Swarm Cursor on command hero"
+              title="Toggle WebGL Swarm Cursor"
             >
-              <Sparkles className="h-3 w-3 text-[#C93B52]" aria-hidden="true" />
-              Swarm {swarmEnabled ? "On" : "Off"}
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Swarm
             </button>
 
-            <span className="rounded-full border border-[#F5EFE6]/15 bg-[#220B12] px-3 py-1 font-mono text-xs text-[#F5EFE6]/90">
-              {isDemo ? "Demo Session" : userEmail}
-            </span>
+            {currentSite && (
+              <a
+                href={exportReportUrl(currentSite.id)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-4 py-1.5 text-xs font-bold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
+              >
+                Export PDF
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
 
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EFE6]/20 bg-[#220B12] px-3 py-1.5 text-xs font-medium text-[#F5EFE6] transition hover:border-[#C93B52]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/30 bg-[#52060C] px-3 py-1.5 text-xs font-medium text-[#FFF0DC] transition hover:border-[#FFF0DC]"
             >
-              <LogOut className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Exit
             </button>
           </div>
@@ -322,14 +351,14 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Interactive Burgundy & Cream Hero Banner */}
-        <section className="overflow-hidden rounded-3xl border border-[#F5EFE6]/15 bg-[#220B12]/90 shadow-2xl shadow-black/55">
+        {/* Image-3 Inspired Deep Crimson (#790B13) & Ivory Cream (#FFF0DC) Editorial Hero */}
+        <section className="overflow-hidden rounded-3xl border border-[#FFF0DC]/28 bg-gradient-to-br from-[#790B13] via-[#680910] to-[#420408] shadow-2xl shadow-black/45">
           <SwarmCursor
-            count={420}
-            size={2.3}
+            count={360}
+            size={2.2}
             shape="dot"
-            color="#F5EFE6"
-            accentColor="#C93B52"
+            color="#FFF0DC"
+            accentColor="#FFF0DC"
             spread={85}
             speed={0.85}
             swirl={0.6}
@@ -343,21 +372,21 @@ export function App() {
             enabled={swarmEnabled}
             className="w-full"
           >
-            <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-              <div className="min-w-0 flex-1">
+            <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+              <div className="min-w-0 lg:col-span-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5EFE6]/25 bg-[#9E1B32]/25 px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5EFE6]">
-                    Sentinel-1 SAR + Sentinel-2 Optical
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/40 bg-[#52060C]/80 px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]">
+                    NEXT-GEN ENVIRONMENTAL MONITORING
                   </span>
                   {gov && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#C93B52]/65 bg-[#16070B]/90 px-3 py-0.5 font-mono text-[11px] font-semibold text-[#F5EFE6]">
-                      <ShieldAlert className="h-3 w-3 text-[#C93B52]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-3 py-0.5 font-mono text-[11px] font-bold text-[#790B13]">
+                      <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                       {gov.risk_level} Risk ({gov.risk_score}/100)
                     </span>
                   )}
                 </div>
 
-                <div className="mt-2 h-16 w-full max-w-xl sm:h-20">
+                <div className="mt-2 h-16 w-full max-w-2xl sm:h-20">
                   <TechText
                     text={currentSite ? currentSite.name.toUpperCase() : "MINEVERSE AI"}
                     fontFamily="'Space Grotesk', sans-serif"
@@ -365,8 +394,8 @@ export function App() {
                     fontSize={68}
                     letterSpacing={-0.03}
                     align="left"
-                    color="#F5EFE6"
-                    accentColor="#C93B52"
+                    color="#FFF0DC"
+                    accentColor="#FFF0DC"
                     reveal="letter"
                     dashLength={4}
                     dashGap={2}
@@ -377,90 +406,88 @@ export function App() {
                     guides={false}
                   />
                 </div>
-                <p className="mt-1 text-xs text-[#CBBBAE]">
+                <p className="mt-1 text-xs text-[#FFF0DC]/80">
                   {gov
                     ? `${gov.legality.label} • ${gov.data_confidence.score_pct}% multi-sensor confidence`
-                    : "Interactive vector wordmark • Click or drag letters"}
+                    : "Satellite-backed mine inspection & 3D pit intelligence"}
                 </p>
 
-                {/* Video 1/2-Inspired Precision Telemetry Strip */}
-                <div className="mt-4 flex flex-wrap gap-4 border-t border-[#F5EFE6]/12 pt-3">
-                  <div>
-                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
-                      10m <span className="text-xs font-normal text-[#C93B52]">L2A</span>
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
-                      Sentinel-2 Optical
-                    </p>
-                  </div>
-                  <div className="border-l border-[#F5EFE6]/15 pl-4">
-                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
-                      IW <span className="text-xs font-normal text-[#C93B52]">VV/VH</span>
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
-                      Sentinel-1 Radar
-                    </p>
-                  </div>
-                  <div className="border-l border-[#F5EFE6]/15 pl-4">
-                    <p className="font-mono text-lg font-bold text-[#F5EFE6]">
-                      {liveFeed?.sentinel2_after.scene?.date ?? "2026"}
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
-                      {liveFeed?.status === "live"
-                        ? `Live Pass • ${liveFeed.sentinel2_after.scene?.cloud_cover_pct ?? 0}% Cloud`
-                        : "Latest Satellite Pass"}
-                    </p>
-                  </div>
-                  <div className="border-l border-[#F5EFE6]/15 pl-4">
-                    <p className="font-mono text-lg font-bold text-[#C93B52]">
-                      5 Stages
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wider text-[#CBBBAE]">
-                      3D Pit &amp; Terrain Twin
-                    </p>
-                  </div>
+                {/* Primary Pill CTA Pair (matching Image 3) */}
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("terrain3d")}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-5 py-2.5 text-sm font-bold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
+                  >
+                    <Box className="h-4 w-4" aria-hidden="true" />
+                    Explore 3D Terrain Twin
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("checker")}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC]/45 bg-[#52060C]/80 px-5 py-2.5 text-sm font-semibold text-[#FFF0DC] transition hover:border-[#FFF0DC]"
+                  >
+                    <FileSearch className="h-4 w-4" aria-hidden="true" />
+                    Run Evidence Audit
+                  </button>
+
+                  {currentSite && (
+                    <a
+                      href={exportReportUrl(currentSite.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC]/30 bg-transparent px-4 py-2.5 text-sm font-medium text-[#FFF0DC] transition hover:border-[#FFF0DC]"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      Download Real-Satellite PDF
+                    </a>
+                  )}
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-wrap items-center gap-3">
-                <SpecularButton
-                  size="md"
-                  radius={12}
-                  tint="#9E1B32"
-                  tintOpacity={0.4}
-                  textColor="#F5EFE6"
-                  lineColor="#F5EFE6"
-                  baseColor="#5C1324"
-                  intensity={1.05}
-                  idleIntensity={0.42}
-                  autoAnimate
-                  onClick={() => setActiveTab("terrain3d")}
-                  className="font-semibold"
-                >
-                  <Box className="h-4 w-4 text-[#F5EFE6]" aria-hidden="true" />
-                  3D Terrain Twin
-                </SpecularButton>
+              {/* Right: 3 Circular Feature Highlights (from Image 3 Wearables reference) */}
+              <div className="space-y-3 border-t border-[#FFF0DC]/15 pt-4 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC]/45 bg-[#52060C] text-[#FFF0DC]">
+                    <Satellite className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#FFF0DC]">Sentinel-2 10m Optical</p>
+                    <p className="font-mono text-[11px] text-[#FFF0DC]/75">
+                      {liveFeed?.sentinel2_after.scene
+                        ? `Live ${liveFeed.sentinel2_after.scene.date} (${liveFeed.sentinel2_after.scene.cloud_cover_pct}% cloud)`
+                        : "ESA Copernicus L2A Imagery"}
+                    </p>
+                  </div>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("checker")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#C93B52]/55 bg-[#220B12]/90 px-4 py-3 text-sm font-semibold text-[#F5EFE6] transition hover:border-[#F5EFE6]/45"
-                >
-                  <FileSearch className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
-                  Evidence Centre
-                </button>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC]/45 bg-[#52060C] text-[#FFF0DC]">
+                    <Radar className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#FFF0DC]">Sentinel-1 SAR Radar</p>
+                    <p className="font-mono text-[11px] text-[#FFF0DC]/75">
+                      {liveFeed?.sentinel1_sar.scene
+                        ? `Live ${liveFeed.sentinel1_sar.scene.date} (VV/VH IW)`
+                        : "All-Weather Backscatter Penetration"}
+                    </p>
+                  </div>
+                </div>
 
-                {currentSite && (
-                  <a
-                    href={exportReportUrl(currentSite.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#F5EFE6]/25 bg-[#16070B]/90 px-4 py-3 text-sm font-semibold text-[#F5EFE6] transition hover:border-[#C93B52]"
-                  >
-                    <Download className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
-                    Export PDF
-                  </a>
-                )}
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC]/45 bg-[#52060C] text-[#FFF0DC]">
+                    <FileSearch className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#FFF0DC]">Source-Backed Audit</p>
+                    <p className="font-mono text-[11px] text-[#FFF0DC]/75">
+                      PyMuPDF Claim Extraction + Lease GeoJSON
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </SwarmCursor>
@@ -469,16 +496,16 @@ export function App() {
         {/* Location Search + 3 Preloaded Sites Selector */}
         <section aria-label="Mining sites selector">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#CBBBAE]">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FFF0DC]/80">
               Select Mining Location ({filteredSites.length}/{sites.length})
             </h2>
             <div className="flex items-center gap-3">
               {loadingSites && (
-                <span className="font-mono text-xs text-[#C93B52]">Loading sites...</span>
+                <span className="font-mono text-xs text-[#FFF0DC]">Loading sites...</span>
               )}
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#CBBBAE]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#FFF0DC]/70"
                   aria-hidden="true"
                 />
                 <input
@@ -487,7 +514,7 @@ export function App() {
                   onChange={(e) => setSiteSearch(e.target.value)}
                   placeholder="Search site, state, risk..."
                   aria-label="Search mining locations"
-                  className="w-56 rounded-xl border border-[#F5EFE6]/18 bg-[#220B12] py-1.5 pl-8 pr-3 text-xs text-[#F5EFE6] placeholder-[#CBBBAE]/60 focus:border-[#C93B52] focus:outline-none"
+                  className="w-56 rounded-full border border-[#FFF0DC]/25 bg-[#52060C] py-1.5 pl-8 pr-3 text-xs text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
                 />
               </div>
             </div>
@@ -507,25 +534,25 @@ export function App() {
                   aria-pressed={selected}
                   className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
                     selected
-                      ? "border-[#C93B52] bg-[#9E1B32]/22 shadow-lg shadow-black/40"
-                      : "border-[#F5EFE6]/14 bg-[#220B12]/85 hover:border-[#C93B52]/65"
+                      ? "border-[#FFF0DC] bg-[#52060C] shadow-xl shadow-black/40"
+                      : "border-[#FFF0DC]/20 bg-[#52060C]/65 hover:border-[#FFF0DC]/65"
                   }`}
                 >
                   <div className="flex w-full items-start justify-between gap-2">
                     <div>
-                      <p className="flex items-center gap-1.5 text-sm font-semibold text-[#F5EFE6]">
-                        <MapPin className="h-3.5 w-3.5 text-[#C93B52]" aria-hidden="true" />
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-[#FFF0DC]">
+                        <MapPin className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
                         {site.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#CBBBAE]">
+                      <p className="mt-0.5 text-xs text-[#FFF0DC]/75">
                         {site.state} • {site.mineral}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                        siteRisk === "High"
-                          ? "border-[#C93B52] bg-[#9E1B32]/35 text-[#F5EFE6]"
-                          : "border-[#F5EFE6]/25 bg-[#16070B] text-[#F5EFE6]/85"
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        selected || siteRisk === "High"
+                          ? "border-[#FFF0DC] bg-[#FFF0DC] text-[#790B13]"
+                          : "border-[#FFF0DC]/35 bg-[#790B13] text-[#FFF0DC]"
                       }`}
                     >
                       {siteRisk} Risk
@@ -533,13 +560,13 @@ export function App() {
                   </div>
 
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="text-[#CBBBAE]">
+                    <span className="text-[#FFF0DC]/75">
                       Veg Loss:{" "}
-                      <strong className="font-mono text-[#F5EFE6]">
+                      <strong className="font-mono text-[#FFF0DC]">
                         {site.metrics?.vegetation_loss_ha ?? "—"} ha
                       </strong>
                     </span>
-                    <span className="font-mono font-semibold text-[#C93B52]">
+                    <span className="font-mono font-semibold text-[#FFF0DC]">
                       Compliance: {score}/100
                     </span>
                   </div>
@@ -549,7 +576,7 @@ export function App() {
           </div>
         </section>
 
-        {/* Smart Risk Score & Alert Centre */}
+        {/* Interactive Inspector Triage KPI Strip (Fixing Image 1 — clickable & self-explanatory) */}
         {currentSite && (
           <section
             aria-label="Compliance and risk dashboard summary"
@@ -559,50 +586,65 @@ export function App() {
               <ScoreGauge score={displayScore} label={`${currentSite.name}`} />
             </div>
 
-            <div className="space-y-4 rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-5 shadow-lg shadow-black/45 lg:col-span-9">
+            <div className="space-y-4 rounded-2xl border border-[#FFF0DC]/22 bg-[#52060C]/90 p-5 shadow-xl shadow-black/35 lg:col-span-9">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#F5EFE6]/20 bg-[#16070B]/85 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#F5EFE6]">
-                    <CheckCircle2 className="h-4 w-4 text-[#F5EFE6]" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("checker")}
+                  className="rounded-xl border border-[#FFF0DC]/25 bg-[#790B13]/75 p-4 text-left transition hover:border-[#FFF0DC]"
+                  title="Operated by compliance auditors — click to inspect verified PDF claims"
+                >
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#FFF0DC]">
+                    <CheckCircle2 className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
                     Verified Claims
                   </p>
-                  <p className="mt-2 font-mono text-3xl font-bold text-[#F5EFE6]">
+                  <p className="mt-2 font-mono text-3xl font-bold text-[#FFF0DC]">
                     {displayVerified}
                   </p>
-                  <p className="mt-1 text-xs text-[#CBBBAE]">
-                    Consistent with Sentinel-1/2 metrics
+                  <p className="mt-1 text-xs text-[#FFF0DC]/75">
+                    Matched Sentinel-1/2 evidence • Click to audit
                   </p>
-                </div>
+                </button>
 
-                <div className="rounded-xl border border-[#C93B52]/35 bg-[#16070B]/85 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#F5EFE6]">
-                    <AlertTriangle className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("checker")}
+                  className="rounded-xl border border-[#FFF0DC]/45 bg-[#790B13] p-4 text-left transition hover:border-[#FFF0DC]"
+                  title="Operated by field inspectors — click to view flagged PDF vs satellite mismatches"
+                >
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#FFF0DC]">
+                    <AlertTriangle className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
                     Flagged Discrepancies
                   </p>
-                  <p className="mt-2 font-mono text-3xl font-bold text-[#C93B52]">
+                  <p className="mt-2 font-mono text-3xl font-bold text-[#FFF0DC]">
                     {displayFlagged}
                   </p>
-                  <p className="mt-1 text-xs text-[#CBBBAE]">
-                    Prioritized for human field inspection
+                  <p className="mt-1 text-xs text-[#FFF0DC]/80">
+                    Prioritized for field inspection • Click to view
                   </p>
-                </div>
+                </button>
 
-                <div className="rounded-xl border border-[#F5EFE6]/20 bg-[#16070B]/85 p-4">
-                  <p className="text-xs font-medium text-[#F5EFE6]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("map")}
+                  className="rounded-xl border border-[#FFF0DC]/25 bg-[#790B13]/75 p-4 text-left transition hover:border-[#FFF0DC]"
+                  title="Operated by GIS/survey officers — click to inspect sanctioned lease polygon"
+                >
+                  <p className="text-xs font-medium text-[#FFF0DC]">
                     Outside Lease Boundary
                   </p>
-                  <p className="mt-2 font-mono text-3xl font-bold text-[#F5EFE6]">
+                  <p className="mt-2 font-mono text-3xl font-bold text-[#FFF0DC]">
                     {currentSite.metrics?.outside_boundary_ha ?? 0} ha
                   </p>
-                  <p className="mt-1 text-xs text-[#CBBBAE]">
-                    {gov?.legality.label ?? "Advisory spatial boundary check"}
+                  <p className="mt-1 text-xs text-[#FFF0DC]/75">
+                    {gov?.legality.label ?? "Advisory spatial check"} • View map
                   </p>
-                </div>
+                </button>
               </div>
 
               {gov && gov.alerts.length > 0 && (
-                <div className="border-t border-[#F5EFE6]/12 pt-3">
-                  <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93B52]">
+                <div className="border-t border-[#FFF0DC]/15 pt-3">
+                  <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]">
                     <Bell className="h-3.5 w-3.5" aria-hidden="true" />
                     Active Smart Risk Alerts ({gov.alerts.length})
                   </p>
@@ -610,15 +652,15 @@ export function App() {
                     {gov.alerts.slice(0, 4).map((al) => (
                       <div
                         key={al.title}
-                        className="rounded-xl border border-[#C93B52]/35 bg-[#16070B]/85 px-3 py-2 text-xs"
+                        className="rounded-xl border border-[#FFF0DC]/22 bg-[#3D0409]/85 px-3 py-2 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <strong className="text-[#F5EFE6]">{al.title}</strong>
-                          <span className="rounded bg-[#9E1B32]/35 px-1.5 py-0.5 font-mono text-[10px] text-[#F5EFE6]">
+                          <strong className="text-[#FFF0DC]">{al.title}</strong>
+                          <span className="rounded-full bg-[#FFF0DC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#790B13]">
                             {al.severity}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#CBBBAE]">{al.detail}</p>
+                        <p className="mt-1 text-[11px] text-[#FFF0DC]/75">{al.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -631,13 +673,13 @@ export function App() {
         {/* Navigation Tabs */}
         <nav
           aria-label="Workspace modules"
-          className="flex flex-wrap gap-2 border-b border-[#F5EFE6]/14 pb-3"
+          className="flex flex-wrap gap-2 border-b border-[#FFF0DC]/18 pb-3"
         >
           {(
             [
               { id: "map", label: "1. Satellite, Boundary & Community", Icon: Satellite },
               { id: "terrain3d", label: "2. 3D Terrain & Pit Twin", Icon: Box },
-              { id: "checker", label: "3. AI Evidence Centre", Icon: FileSearch },
+              { id: "checker", label: "3. Evidence Audit", Icon: FileSearch },
               { id: "simulator", label: "4. Restoration Lab", Icon: Sprout },
               { id: "assistant", label: "5. Ask MINEVERSE & History", Icon: Bot },
             ] as const
@@ -649,10 +691,10 @@ export function App() {
                 type="button"
                 onClick={() => setActiveTab(id)}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                   active
-                    ? "border border-[#F5EFE6]/35 bg-[#9E1B32] text-[#F5EFE6] shadow-[0_0_20px_rgba(158,27,50,0.38)]"
-                    : "border border-[#F5EFE6]/15 bg-[#220B12] text-[#F5EFE6]/85 hover:border-[#C93B52]"
+                    ? "border border-[#FFF0DC] bg-[#FFF0DC] text-[#790B13] shadow-lg shadow-black/30"
+                    : "border border-[#FFF0DC]/25 bg-[#52060C] text-[#FFF0DC] hover:border-[#FFF0DC]"
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />

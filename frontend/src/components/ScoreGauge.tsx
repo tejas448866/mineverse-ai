@@ -9,29 +9,17 @@ export function ScoreGauge({ score, label = "Compliance Alignment" }: ScoreGauge
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
-  const status =
+  const statusText =
     clamped >= 75
-      ? {
-          text: "Low Discrepancy",
-          stroke: "#F5EFE6",
-          badge: "bg-[#F5EFE6]/15 text-[#F5EFE6] border-[#F5EFE6]/45",
-        }
+      ? "Low Discrepancy"
       : clamped >= 50
-      ? {
-          text: "Needs Review",
-          stroke: "#C93B52",
-          badge: "bg-[#9E1B32]/25 text-[#F5EFE6] border-[#C93B52]/55",
-        }
-      : {
-          text: "High Discrepancy",
-          stroke: "#C93B52",
-          badge: "bg-[#9E1B32]/35 text-[#F5EFE6] border-[#C93B52]/65",
-        };
+      ? "Needs Review"
+      : "High Discrepancy";
 
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-5 shadow-lg shadow-black/45"
-      aria-label={`${label}: ${clamped} out of 100 (${status.text})`}
+      className="flex h-full flex-col items-center justify-center rounded-2xl border border-[#FFF0DC]/25 bg-[#52060C]/90 p-5 shadow-xl shadow-black/35"
+      aria-label={`${label}: ${clamped} out of 100 (${statusText})`}
     >
       <div className="relative flex h-32 w-32 items-center justify-center">
         <svg className="h-32 w-32 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
@@ -40,7 +28,7 @@ export function ScoreGauge({ score, label = "Compliance Alignment" }: ScoreGauge
             cy="60"
             r={radius}
             fill="none"
-            stroke="rgba(245, 239, 230, 0.14)"
+            stroke="rgba(255, 240, 220, 0.18)"
             strokeWidth="10"
           />
           <circle
@@ -48,7 +36,7 @@ export function ScoreGauge({ score, label = "Compliance Alignment" }: ScoreGauge
             cy="60"
             r={radius}
             fill="none"
-            stroke={status.stroke}
+            stroke="#FFF0DC"
             strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -57,16 +45,22 @@ export function ScoreGauge({ score, label = "Compliance Alignment" }: ScoreGauge
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold text-[#F5EFE6]">{clamped}</span>
-          <span className="font-mono text-xs text-[#CBBBAE]">/ 100</span>
+          <span className="text-3xl font-bold text-[#FFF0DC]">{clamped}</span>
+          <span className="font-mono text-xs text-[#FFF0DC]/70">/ 100</span>
         </div>
       </div>
 
-      <p className="mt-2 text-center text-xs font-medium uppercase tracking-wider text-[#CBBBAE]">
+      <p className="mt-2 text-center text-xs font-medium uppercase tracking-wider text-[#FFF0DC]/75">
         {label}
       </p>
-      <span className={`mt-2 rounded-full border px-3 py-0.5 text-xs font-semibold ${status.badge}`}>
-        {status.text}
+      <span
+        className={`mt-2 rounded-full border px-3 py-0.5 text-xs font-semibold ${
+          clamped >= 75
+            ? "border-[#FFF0DC] bg-[#FFF0DC] text-[#790B13]"
+            : "border-[#FFF0DC]/45 bg-[#790B13] text-[#FFF0DC]"
+        }`}
+      >
+        {statusText}
       </span>
     </div>
   );

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Bot, Loader2, Send, Sparkles } from "lucide-react";
 import { askMineverse } from "../lib/api";
 import type { SiteInfo } from "../types";
-import SpecularButton from "./reactbits/SpecularButton";
 
 interface AskMineverseProps {
   site: SiteInfo;
@@ -65,20 +64,20 @@ export function AskMineverse({ site, userEmail, onToast }: AskMineverseProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#F5EFE6]/15 bg-[#220B12]/90 p-5 shadow-lg shadow-black/45">
+    <div className="rounded-2xl border border-[#FFF0DC]/20 bg-[#52060C]/90 p-5 shadow-xl shadow-black/35">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="flex items-center gap-2 text-base font-semibold text-[#F5EFE6]">
-            <Bot className="h-4 w-4 text-[#C93B52]" aria-hidden="true" />
+          <h3 className="flex items-center gap-2 text-base font-semibold text-[#FFF0DC]">
+            <Bot className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
             Ask MINEVERSE — AI Investigation Assistant
           </h3>
-          <p className="mt-1 text-xs text-[#CBBBAE]">
+          <p className="mt-1 text-xs text-[#FFF0DC]/75">
             Ask plain-English questions grounded in Sentinel-1/2 metrics, legal boundary checks,
-            and analyzed inspection PDFs for <strong className="text-[#F5EFE6]">{site.name}</strong>.
+            and analyzed inspection PDFs for <strong className="text-[#FFF0DC]">{site.name}</strong>.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#F5EFE6]/25 bg-[#9E1B32]/25 px-3 py-1 font-mono text-[11px] text-[#F5EFE6]">
-          <Sparkles className="h-3 w-3 text-[#C93B52]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#FFF0DC]/35 bg-[#790B13] px-3 py-1 font-mono text-[11px] text-[#FFF0DC]">
+          <Sparkles className="h-3 w-3 text-[#FFF0DC]" aria-hidden="true" />
           Live Investigation Q&amp;A
         </span>
       </div>
@@ -91,7 +90,7 @@ export function AskMineverse({ site, userEmail, onToast }: AskMineverseProps) {
             type="button"
             disabled={loading}
             onClick={() => void submitQuestion(s)}
-            className="rounded-full border border-[#F5EFE6]/18 bg-[#16070B]/85 px-3 py-1.5 text-xs text-[#F5EFE6]/90 transition hover:border-[#C93B52] hover:bg-[#9E1B32]/20"
+            className="rounded-full border border-[#FFF0DC]/25 bg-[#790B13]/70 px-3 py-1.5 text-xs text-[#FFF0DC] transition hover:bg-[#FFF0DC] hover:text-[#790B13]"
           >
             {s}
           </button>
@@ -111,48 +110,43 @@ export function AskMineverse({ site, userEmail, onToast }: AskMineverseProps) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask e.g. 'Why was Korba East flagged?' or 'What should inspectors check next?'"
-          className="flex-1 rounded-xl border border-[#F5EFE6]/20 bg-[#16070B] px-4 py-2.5 text-sm text-[#F5EFE6] placeholder-[#CBBBAE]/55 focus:border-[#C93B52] focus:outline-none"
+          className="flex-1 rounded-xl border border-[#FFF0DC]/25 bg-[#3D0409] px-4 py-2.5 text-sm text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
         />
-        <SpecularButton
+        <button
           type="submit"
-          size="md"
-          radius={12}
-          tint="#9E1B32"
-          tintOpacity={0.38}
-          textColor="#F5EFE6"
-          lineColor="#F5EFE6"
-          baseColor="#5C1324"
           disabled={loading}
-          className="font-semibold"
+          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-6 py-2.5 text-sm font-semibold text-[#790B13] transition hover:bg-[#FFF0DC]/90 disabled:opacity-60"
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-[#F5EFE6]" aria-hidden="true" />
-              Investigating...
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Thinking...
             </>
           ) : (
             <>
-              <Send className="h-4 w-4 text-[#F5EFE6]" aria-hidden="true" />
-              Ask MINEVERSE
+              <Send className="h-4 w-4" aria-hidden="true" />
+              Ask AI
             </>
           )}
-        </SpecularButton>
+        </button>
       </form>
 
-      {/* Conversation responses */}
+      {/* Answer feed */}
       {turns.length > 0 && (
         <div className="mt-5 space-y-3">
           {turns.map((t) => (
             <article
               key={t.id}
-              className="rounded-xl border border-[#F5EFE6]/14 bg-[#16070B]/85 p-4"
+              className="rounded-xl border border-[#FFF0DC]/20 bg-[#790B13]/75 p-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#C93B52]">Q: {t.question}</p>
-                <span className="font-mono text-[10px] text-[#CBBBAE]">{t.mode}</span>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#FFF0DC]">Q: {t.question}</p>
+                <span className="rounded-full border border-[#FFF0DC]/30 bg-[#52060C] px-2 py-0.5 font-mono text-[10px] text-[#FFF0DC]">
+                  {t.mode}
+                </span>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#F5EFE6]/95">
-                {t.answer.replace(/\*\*/g, "")}
+              <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[#FFF0DC]/90">
+                {t.answer}
               </p>
             </article>
           ))}

@@ -4,8 +4,8 @@
   html,
   body {
     font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #16070B;
-    color: #F5EFE6;
+    background-color: #790B13;
+    color: #FFF0DC;
   }
 
   code,
@@ -15,43 +15,43 @@
   }
 
   :focus-visible {
-    outline: 2px solid #F5EFE6;
+    outline: 2px solid #FFF0DC;
     outline-offset: 2px;
   }
 }
 
-/* Burgundy & Cream duotone architectural backdrop */
+/* Strict Deep Crimson Burgundy (#790B13) & Warm Ivory Cream (#FFF0DC) architectural backdrop */
 .duotone-grid {
-  background-color: #16070B;
+  background-color: #790B13;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(158, 27, 50, 0.28), transparent 44%),
-    radial-gradient(circle at 85% 82%, rgba(245, 239, 230, 0.08), transparent 45%),
-    linear-gradient(to right, rgba(245, 239, 230, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 239, 230, 0.035) 1px, transparent 1px);
+    radial-gradient(circle at 22% 14%, rgba(255, 240, 220, 0.11), transparent 44%),
+    radial-gradient(circle at 80% 80%, rgba(45, 3, 7, 0.55), transparent 55%),
+    linear-gradient(to right, rgba(255, 240, 220, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 240, 220, 0.05) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
-/* Accessible non-color-only legend swatches (matching TerraDiff satellite overlays) */
+/* Dual-color accessible non-color-only legend swatches (#790B13 & #FFF0DC) */
 .swatch-veg {
-  background-color: #ef4444;
+  background-color: #790B13;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 255, 255, 0.35) 3px,
+    rgba(255, 240, 220, 0.55),
+    rgba(255, 240, 220, 0.55) 3px,
     transparent 3px,
     transparent 6px
   );
 }
 
 .swatch-water {
-  background-color: #3b82f6;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px);
+  background-color: #4D060B;
+  background-image: radial-gradient(rgba(255, 240, 220, 0.78) 1.5px, transparent 1.5px);
   background-size: 6px 6px;
 }
 
 .swatch-bare {
-  background-color: #eab308;
-  background-image: linear-gradient(to right, rgba(15, 23, 42, 0.35) 1.5px, transparent 1.5px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.35) 1.5px, transparent 1.5px);
+  background-color: #FFF0DC;
+  background-image: linear-gradient(to right, rgba(121, 11, 19, 0.45) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(121, 11, 19, 0.45) 1.5px, transparent 1.5px);
   background-size: 6px 6px;
 }
