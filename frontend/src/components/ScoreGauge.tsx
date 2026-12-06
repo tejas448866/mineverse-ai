@@ -18,7 +18,7 @@ export function ScoreGauge({ score, label = "Compliance Alignment" }: ScoreGauge
 
   return (
     <div
-      className="flex h-full flex-col items-center justify-center rounded-2xl border border-[#FFF0DC]/25 bg-[#52060C]/90 p-5 shadow-xl shadow-black/35"
+      className="flex h-full flex-col items-center justify-center rounded-2xl border border-[#790B13] bg-[#790B13] p-5 shadow-lg"
       aria-label={`${label}: ${clamped} out of 100 (${statusText})`}
     >
       <div className="relative flex h-32 w-32 items-center justify-center">

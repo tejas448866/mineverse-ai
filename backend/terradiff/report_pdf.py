@@ -57,6 +57,7 @@ def generate_investigation_pdf(
     metrics: dict[str, Any],
     governance: dict[str, Any],
     latest_analysis: dict[str, Any] | None = None,
+    intelligence: dict[str, Any] | None = None,
 ) -> bytes:
     """Build a downloadable A4 PDF investigation report with real Copernicus satellite imagery."""
     doc = fitz.open()
@@ -193,6 +194,12 @@ def generate_investigation_pdf(
         rows.append(("Latest Copernicus Scene ID", f"{s2_after_meta['id']} ({s2_after_meta['date']})"))
     if s1_meta:
         rows.append(("Latest SAR Radar Scene ID", f"{s1_meta['id']} ({s1_meta['date']})"))
+    if intelligence:
+        ext = intelligence["extraction"]
+        slp = intelligence["slope_stability"]
+        iot_temp = intelligence["iot_sensors"]["readings"][0]
+        rows.append(("Est. Extraction Volume / Depth", f"{ext['estimated_volume_m3']:,} m3 (~{ext['estimated_tonnage_mt']} Mt) | {ext['pit_max_depth_m']} m (Estimate)"))
+        rows.append(("Slope Stability & Pit Thermal", f"FoS {slp['overall_fos']} ({slp['overall_status']}) | Ground Temp {iot_temp['value']} {iot_temp['unit']} (Simulated IoT)"))
 
     for label, val in rows:
         page.draw_rect(fitz.Rect(36, y, 559, y + 17.5), color=IVORY, fill=WHITE, width=0.5)

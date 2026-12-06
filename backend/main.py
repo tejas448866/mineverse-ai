@@ -29,6 +29,7 @@ from satellite.stac_client import (
 )
 from storage.db import list_analyses, log_analytics_event, save_analysis
 from terradiff.governance import compute_site_governance
+from terradiff.mining_intelligence import compute_mining_intelligence
 from terradiff.report_pdf import generate_investigation_pdf
 from terradiff.seed_data import REPORTS_DIR, SITES_CATALOG, STATIC_SITES_DIR, ensure_seeded_assets
 
@@ -232,8 +233,11 @@ def export_investigation_report(site_id: str):
     metrics = _SITE_METRICS_CACHE[site_id]
     latest_analysis = _LATEST_ANALYSES_CACHE.get(site_id)
     governance = compute_site_governance(site, metrics, latest_analysis)
+    intelligence = compute_mining_intelligence(site, metrics, governance)
 
-    pdf_bytes = generate_investigation_pdf(site, metrics, governance, latest_analysis)
+    pdf_bytes = generate_investigation_pdf(
+        site, metrics, governance, latest_analysis, intelligence
+    )
     log_analytics_event("report_exported", "demo@mineverse.ai", {"site_id": site_id})
 
     return Response(
@@ -339,13 +343,14 @@ def run_simulation(req: SimulateRequest) -> dict[str, Any]:
 
 @app.post("/ask")
 def ask_mineverse(req: AskRequest) -> dict[str, Any]:
-    """Answer natural-language questions using live site findings & PDF analyses."""
+    """Answer natural-language questions using live site findings, mining intelligence & PDF analyses."""
     _ensure_metrics()
     bundle = []
     for s in SITES_CATALOG:
         m = _SITE_METRICS_CACHE[s["id"]]
         g = compute_site_governance(s, m, _LATEST_ANALYSES_CACHE.get(s["id"]))
-        bundle.append({**s, "metrics": m, "governance": g})
+        intel = compute_mining_intelligence(s, m, g)
+        bundle.append({**s, "metrics": m, "governance": g, "intelligence": intel})
 
     result = answer_investigation_question(
         question=req.question,
@@ -415,6 +420,16 @@ def post_satellite_compare(req: SatelliteCompareRequest) -> dict[str, Any]:
         end_after=req.end_after,
         max_cloud_pct=req.max_cloud_pct,
     )
+
+
+@app.get("/mining-intelligence/{site_id}")
+def get_mining_intelligence(site_id: str) -> dict[str, Any]:
+    """Return 3D extraction estimates, simulated IoT telemetry, slope stability & AI anomalies."""
+    site = _get_site_or_404(site_id)
+    _ensure_metrics()
+    metrics = _SITE_METRICS_CACHE[site_id]
+    governance = compute_site_governance(site, metrics, _LATEST_ANALYSES_CACHE.get(site_id))
+    return compute_mining_intelligence(site, metrics, governance)
 
 
 # Serve built React frontend if present (unified local & tunnel deployment)

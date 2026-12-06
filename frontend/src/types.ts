@@ -251,3 +251,75 @@ export interface LiveSatelliteFeed {
   };
   fetched_at: string;
 }
+
+export interface MiningIntelligence {
+  site_id: string;
+  site_name: string;
+  extraction: {
+    data_label: string;
+    estimated_volume_m3: number;
+    estimated_tonnage_mt: number;
+    pit_max_depth_m: number;
+    active_benches: number;
+    stripping_ratio: string;
+    excavation_progress_pct: number;
+    haul_path_length_km: number;
+    ore_grade_summary: string;
+    quarterly_production: {
+      period: string;
+      extracted_kt: number;
+      target_kt: number;
+      pit_depth_m: number;
+    }[];
+  };
+  mineral_distribution: {
+    data_label: string;
+    sectors: {
+      sector: string;
+      mineral: string;
+      concentration_pct: number;
+      reserve_kt: number;
+      status: string;
+    }[];
+  };
+  iot_sensors: {
+    data_label: string;
+    readings: {
+      id: string;
+      name: string;
+      location: string;
+      value: number;
+      unit: string;
+      threshold: string;
+      status: "Normal" | "Alert" | string;
+    }[];
+  };
+  slope_stability: {
+    data_label: string;
+    overall_fos: number;
+    max_displacement_mm_wk: number;
+    overall_status: string;
+    sectors: {
+      sector: string;
+      fos: number;
+      displacement_mm_wk: number;
+      status: string;
+      sar_shift_db: number;
+    }[];
+  };
+  anomalies: {
+    id: string;
+    title: string;
+    severity: "High" | "Medium" | "Low" | string;
+    source: string;
+    confidence_pct: number;
+    detail: string;
+    action: string;
+  }[];
+  drone_satellite_fusion: {
+    layer: string;
+    resolution: string;
+    status: string;
+    type: string;
+  }[];
+}

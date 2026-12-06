@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -20,32 +24,39 @@
   }
 }
 
-/* Strict Deep Crimson Burgundy (#790B13) & Warm Ivory Cream (#FFF0DC) architectural backdrop */
+/* Pure Deep Crimson Burgundy (#790B13) & Warm Ivory Cream (#FFF0DC) subtle grid */
 .duotone-grid {
   background-color: #790B13;
   background-image:
-    radial-gradient(circle at 22% 14%, rgba(255, 240, 220, 0.11), transparent 44%),
-    radial-gradient(circle at 80% 80%, rgba(45, 3, 7, 0.55), transparent 55%),
-    linear-gradient(to right, rgba(255, 240, 220, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 240, 220, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(circle at 18% 15%, rgba(255, 240, 220, 0.14), transparent 42%),
+    linear-gradient(to right, rgba(255, 240, 220, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 240, 220, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
-/* Dual-color accessible non-color-only legend swatches (#790B13 & #FFF0DC) */
+.ivory-grid {
+  background-color: #FFF0DC;
+  background-image:
+    linear-gradient(to right, rgba(121, 11, 19, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(121, 11, 19, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Dual-color accessible legend patterns (#790B13 & #FFF0DC) */
 .swatch-veg {
   background-color: #790B13;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 240, 220, 0.55),
-    rgba(255, 240, 220, 0.55) 3px,
+    rgba(255, 240, 220, 0.72),
+    rgba(255, 240, 220, 0.72) 3px,
     transparent 3px,
     transparent 6px
   );
 }
 
 .swatch-water {
-  background-color: #4D060B;
-  background-image: radial-gradient(rgba(255, 240, 220, 0.78) 1.5px, transparent 1.5px);
+  background-color: #790B13;
+  background-image: radial-gradient(#FFF0DC 1.6px, transparent 1.6px);
   background-size: 6px 6px;
 }
 

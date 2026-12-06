@@ -1,12 +1,17 @@
 import { useState } from "react";
 import {
+  Activity,
+  ArrowDown,
   ArrowRight,
+  Box,
+  Cpu,
   FileSearch,
   Layers,
+  Mountain,
   Radar,
   Satellite,
   ShieldCheck,
-  Sprout,
+  Thermometer,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import SwarmCursor from "./reactbits/SwarmCursor";
@@ -18,21 +23,42 @@ interface OnboardingAuthProps {
   backendOnline: boolean | null;
 }
 
-const STEPS = [
+const CAPABILITIES = [
   {
-    title: "1. Live Copernicus Satellite Detection",
-    desc: "Compare real 2020 vs. 2026 Sentinel-2 optical and Sentinel-1 SAR radar imagery to spot canopy loss, water shifts, and pit expansion.",
-    icon: Satellite,
+    icon: Box,
+    title: "Interactive 3D Digital Twin",
+    tag: "Three.js WebGL + Satellite Drape",
+    desc: "Inspect open-pit depth, terraced benches, spiral haulage paths, geological cross-sections, and historical 2020→2026 pit stages in 360° 3D.",
   },
   {
-    title: "2. Assay-Style Evidence Cross-Checker",
-    desc: "Extract claims from mining inspection PDFs via PyMuPDF and cross-check every figure against satellite ground truth.",
+    icon: Activity,
+    title: "Extraction & Production Analytics",
+    tag: "Estimated Volumetrics",
+    desc: "Estimate excavated volume (m³), mineral tonnage (Mt), stripping ratios, and quarterly bench extraction progress across mine sectors.",
+  },
+  {
+    icon: Thermometer,
+    title: "IoT Ground & Thermal Telemetry",
+    tag: "Simulated Sensor Stream",
+    desc: "Monitor ground surface temperature, pit bottom heat, humidity, blast vibration (PPV), respirable PM2.5 dust, and sump water pH against safety thresholds.",
+  },
+  {
+    icon: Mountain,
+    title: "Slope Stability & AI Anomalies",
+    tag: "SAR + Inclinometer",
+    desc: "Detect unstable highwall benches via Sentinel-1 SAR backscatter + Factor of Safety alerts before structural slip occurs.",
+  },
+  {
     icon: FileSearch,
+    title: "Assay-Style Evidence Audit",
+    tag: "PyMuPDF + TerraDiff",
+    desc: "Upload any mining inspection PDF. Extract claims automatically, compare against satellite ground truth, and route flagged mismatches for field action.",
   },
   {
-    title: "3. 3D Terrain Twin & Restoration Lab",
-    desc: "Inspect open-pit bench excavation in interactive 3D WebGL and simulate multi-year afforestation & water recovery.",
-    icon: Sprout,
+    icon: Satellite,
+    title: "Copernicus, Drone & Lease GIS",
+    tag: "Live STAC Feed",
+    desc: "Combine live ESA Copernicus Sentinel-2 (10m) & Sentinel-1 SAR scenes with UAV pit-mesh context and legal lease polygons in one PDF export.",
   },
 ];
 
@@ -41,7 +67,6 @@ export function OnboardingAuth({
   onToast,
   backendOnline,
 }: OnboardingAuthProps) {
-  const [stepIdx, setStepIdx] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
@@ -57,7 +82,7 @@ export function OnboardingAuth({
     if (!supabase) {
       onToast(
         "info",
-        "Supabase keys not configured locally — signing you in with a local session."
+        "Supabase keys not configured — entering with a local inspector session."
       );
       onEnterApp(email.trim(), false);
       return;
@@ -72,7 +97,7 @@ export function OnboardingAuth({
       if (error) throw error;
       onToast(
         "success",
-        isSignUp ? "Account created! Entering dashboard." : "Signed in via Supabase."
+        isSignUp ? "Account created! Entering control room." : "Signed in via Supabase."
       );
       onEnterApp(email.trim(), false);
     } catch (err) {
@@ -83,58 +108,72 @@ export function OnboardingAuth({
   };
 
   return (
-    <SwarmCursor
-      count={650}
-      size={2.3}
-      shape="dot"
-      color="#FFF0DC"
-      accentColor="#FFF0DC"
-      spread={95}
-      speed={0.85}
-      swirl={0.62}
-      tail={0.55}
-      trail={0.65}
-      wander={0.45}
-      depth={0.7}
-      targets="a, button, [data-swarm-target]"
-      idle="roam"
-      clickEffect="burst"
-      className="duotone-grid min-h-screen"
-      style={{ minHeight: "100vh", height: "auto" }}
-    >
-      <main className="relative flex min-h-screen items-center justify-center px-4 py-10">
-        <div
-          data-swarm-target
-          className="grid w-full max-w-6xl gap-8 rounded-3xl border border-[#FFF0DC]/25 bg-[#52060C]/92 p-6 shadow-2xl shadow-black/55 backdrop-blur-xl md:grid-cols-12 md:p-10"
-        >
-          {/* Left: Dual-Color Editorial Hero */}
-          <section
-            aria-label="Platform introduction"
-            className="flex flex-col justify-between md:col-span-7"
-          >
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC]/35 bg-[#790B13] px-3 py-1 text-xs font-semibold text-[#FFF0DC]">
-                  <Layers className="h-3.5 w-3.5 text-[#FFF0DC]" aria-hidden="true" />
-                  Deep Crimson (#790B13) • Warm Ivory (#FFF0DC)
-                </div>
+    <div className="min-h-screen bg-[#790B13] text-[#FFF0DC]">
+      {/* Sticky Top Scroll Navigation (#790B13 + #FFF0DC) */}
+      <header className="sticky top-0 z-50 border-b border-[#FFF0DC]/20 bg-[#790B13]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF0DC] text-[#790B13]">
+              <Layers className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <span className="text-sm font-bold tracking-wider text-[#FFF0DC]">
+              MINEVERSE AI
+            </span>
+          </div>
 
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/25 bg-[#3D0409] px-3 py-1 font-mono text-[11px] text-[#FFF0DC]">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      backendOnline === true
-                        ? "bg-[#FFF0DC] shadow-[0_0_8px_#FFF0DC]"
-                        : backendOnline === false
-                        ? "bg-[#FFF0DC]/40"
-                        : "animate-pulse bg-[#FFF0DC]"
-                    }`}
-                  />
-                  {backendOnline === true
-                    ? "API Connected"
-                    : backendOnline === false
-                    ? "API Offline"
-                    : "Connecting API..."}
-                </span>
+          <nav aria-label="Landing navigation" className="hidden items-center gap-7 text-xs font-semibold uppercase tracking-widest text-[#FFF0DC]/80 md:flex">
+            <a href="#hero" className="hover:text-[#FFF0DC]">Overview</a>
+            <a href="#capabilities" className="hover:text-[#FFF0DC]">360° Features</a>
+            <a href="#telemetry" className="hover:text-[#FFF0DC]">Real vs Simulated</a>
+            <a href="#access" className="hover:text-[#FFF0DC]">Sign In</a>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#FFF0DC]/35 px-3 py-1 font-mono text-[11px] text-[#FFF0DC] sm:inline-flex">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  backendOnline === true ? "bg-[#FFF0DC]" : "animate-pulse bg-[#FFF0DC]/45"
+                }`}
+              />
+              {backendOnline === true ? "API Online" : "Connecting..."}
+            </span>
+            <button
+              type="button"
+              onClick={() => onEnterApp("demo@mineverse.ai", true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0DC] px-4 py-2 text-xs font-bold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
+            >
+              Launch App
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* SCROLL SECTION 1: Deep Crimson Burgundy (#790B13) Full-Bleed Editorial Hero */}
+      <section id="hero" className="duotone-grid border-b border-[#FFF0DC]/20">
+        <SwarmCursor
+          count={620}
+          size={2.3}
+          shape="dot"
+          color="#FFF0DC"
+          accentColor="#FFF0DC"
+          spread={95}
+          speed={0.85}
+          swirl={0.6}
+          tail={0.5}
+          trail={0.6}
+          wander={0.42}
+          depth={0.65}
+          targets="a, button, [data-swarm-target]"
+          idle="roam"
+          clickEffect="burst"
+          className="w-full"
+        >
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-24">
+            <div className="lg:col-span-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC]/40 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-[#FFF0DC]">
+                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                360° Smart Mining Intelligence Platform
               </div>
 
               <div className="mt-4 h-24 w-full sm:h-32">
@@ -142,7 +181,7 @@ export function OnboardingAuth({
                   text="MINEVERSE AI"
                   fontFamily="'Space Grotesk', sans-serif"
                   fontWeight={700}
-                  fontSize={110}
+                  fontSize={118}
                   letterSpacing={-0.04}
                   align="left"
                   color="#FFF0DC"
@@ -159,141 +198,256 @@ export function OnboardingAuth({
                 />
               </div>
 
-              <p className="mt-1 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#FFF0DC]/80">
-                <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-                Environmental Mining Investigation &amp; 3D Pit Intelligence
-              </p>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#FFF0DC]/85">
-                Audit self-reported mining compliance PDFs against real ESA Copernicus Sentinel-1 &amp; Sentinel-2 imagery, inspect open-pit relief in 3D, and project land restoration.
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#FFF0DC]/90 sm:text-lg">
+                Unify <strong>3D Open-Pit Digital Twins</strong>, <strong>Extraction Volumetrics</strong>,{" "}
+                <strong>IoT Thermal &amp; Slope Telemetry</strong>, and <strong>Live ESA Copernicus Satellite Audits</strong> in one inspection command center.
               </p>
 
-              {/* Stepper */}
-              <div className="mt-6 space-y-3" role="tablist" aria-label="How it works steps">
-                {STEPS.map((s, idx) => {
-                  const Icon = s.icon;
-                  const active = idx === stepIdx;
-                  return (
-                    <button
-                      key={s.title}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setStepIdx(idx)}
-                      className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition ${
-                        active
-                          ? "border-[#FFF0DC] bg-[#790B13]"
-                          : "border-[#FFF0DC]/18 bg-[#3D0409]/80 hover:border-[#FFF0DC]/60"
-                      }`}
-                    >
-                      <div
-                        className={`mt-0.5 rounded-lg p-2 ${
-                          active
-                            ? "bg-[#FFF0DC] text-[#790B13]"
-                            : "bg-[#790B13] text-[#FFF0DC]"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <h2 className="text-sm font-semibold text-[#FFF0DC]">{s.title}</h2>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#FFF0DC]/75">{s.desc}</p>
-                      </div>
-                    </button>
-                  );
-                })}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => onEnterApp("demo@mineverse.ai", true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FFF0DC] px-7 py-3.5 text-sm font-bold text-[#790B13] shadow-xl shadow-black/25 transition hover:bg-[#FFF0DC]/90"
+                >
+                  Open Live Intelligence Platform
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <a
+                  href="#capabilities"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FFF0DC]/50 px-6 py-3.5 text-sm font-semibold text-[#FFF0DC] transition hover:border-[#FFF0DC]"
+                >
+                  Scroll Features
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
 
-            <p className="mt-6 flex items-center gap-2 text-xs text-[#FFF0DC]/75">
-              <ShieldCheck className="h-4 w-4 text-[#FFF0DC]" aria-hidden="true" />
-              Decision-support tool only — flags discrepancies for human field inspection.
-            </p>
-          </section>
+            {/* Right: 3 Circular Highlights (Image 3 layout) */}
+            <div className="space-y-5 border-t border-[#FFF0DC]/20 pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC] text-[#FFF0DC]">
+                  <Box className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#FFF0DC]">3D Pit &amp; Haulage Twin</p>
+                  <p className="text-xs text-[#FFF0DC]/75">
+                    Depth, geological strata &amp; extraction paths
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC] text-[#FFF0DC]">
+                  <Radar className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#FFF0DC]">Real Copernicus S1 + S2</p>
+                  <p className="text-xs text-[#FFF0DC]/75">
+                    Live optical &amp; all-weather SAR satellite feed
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#FFF0DC] text-[#FFF0DC]">
+                  <Thermometer className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#FFF0DC]">IoT &amp; Slope Alerts</p>
+                  <p className="text-xs text-[#FFF0DC]/75">
+                    Ground temp, blast PPV &amp; Factor of Safety
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </SwarmCursor>
+      </section>
 
-          {/* Right: Login + Instant Demo Pill */}
-          <section
-            aria-label="Sign in or launch demo"
-            className="flex flex-col justify-center rounded-2xl border border-[#FFF0DC]/22 bg-[#3D0409]/92 p-6 md:col-span-5"
-          >
-            <div className="rounded-2xl border border-[#FFF0DC]/35 bg-[#790B13]/85 p-5">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FFF0DC]">
-                Instant Workspace Access
+      {/* SCROLL SECTION 2: Warm Ivory Cream (#FFF0DC) — 360° Platform Capabilities */}
+      <section id="capabilities" className="ivory-grid border-b border-[#790B13]/15 py-16 text-[#790B13] sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#790B13]/75">
+                UNIFIED INTELLIGENCE ARCHITECTURE
               </p>
-              <p className="mt-1 text-sm text-[#FFF0DC]/85">
-                Launch immediately with live Copernicus Sentinel-1/2 imagery, 3D terrain twin &amp; sample compliance audits.
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#790B13] sm:text-4xl">
+                Every Layer of a Modern Mine Site — In One View
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onEnterApp("demo@mineverse.ai", true)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#790B13] px-5 py-2.5 text-xs font-bold text-[#FFF0DC] transition hover:opacity-90"
+            >
+              Try Interactive Workspace
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <article
+                  key={cap.title}
+                  className="flex flex-col justify-between rounded-2xl border-2 border-[#790B13]/20 bg-[#FFF0DC] p-6 shadow-sm transition hover:border-[#790B13]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#790B13] text-[#FFF0DC]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <span className="rounded-full border border-[#790B13]/30 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#790B13]">
+                        {cap.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-lg font-bold text-[#790B13]">{cap.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#790B13]/80">{cap.desc}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SCROLL SECTION 3: Deep Crimson Burgundy (#790B13) — Real Data vs Clearly Labeled Estimates */}
+      <section id="telemetry" className="duotone-grid border-b border-[#FFF0DC]/20 py-16 text-[#FFF0DC] sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FFF0DC]/75">
+              SCIENTIFIC TRANSPARENCY
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              Live Satellite Ground-Truth + Transparently Labeled Models
+            </h2>
+            <p className="mt-2 text-sm text-[#FFF0DC]/80">
+              Built for strict hackathon auditability: every real Copernicus satellite acquisition is separated cleanly from simulated IoT telemetry and geometric volume estimates.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-[#FFF0DC] bg-[#FFF0DC] p-6 text-[#790B13]">
+              <span className="inline-block rounded-full bg-[#790B13] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFF0DC]">
+                100% REAL LIVE DATA
+              </span>
+              <h3 className="mt-3 text-xl font-bold">Direct Copernicus &amp; Document Pipelines</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#790B13]/85">
+                <li>• <strong>Sentinel-2 L2A Optical:</strong> Real 2020 &amp; 2026 acquisitions via Planetary Computer STAC.</li>
+                <li>• <strong>Sentinel-1 RTC SAR:</strong> Real cloud-free VV/VH radar backscatter crops per mine bbox.</li>
+                <li>• <strong>PyMuPDF Audit Engine:</strong> Real text extraction from uploaded mine compliance PDFs.</li>
+                <li>• <strong>Advanced PDF Reports:</strong> Exports real cropped satellite images &amp; claim tables.</li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-[#FFF0DC]/45 bg-[#790B13] p-6 text-[#FFF0DC]">
+              <span className="inline-block rounded-full border border-[#FFF0DC] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFF0DC]">
+                CLEARLY LABELED SIMULATED / ESTIMATED
+              </span>
+              <h3 className="mt-3 text-xl font-bold">Operational Digital Twin Modeling</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#FFF0DC]/85">
+                <li>• <strong>Extraction Volumetrics:</strong> Pit depth, m³ excavated &amp; tonnage estimated from satellite footprint.</li>
+                <li>• <strong>IoT Sensor Stream:</strong> Simulated thermal, humidity, blast PPV, PM2.5 dust &amp; sump pH feeds.</li>
+                <li>• <strong>Slope Stability &amp; Minerals:</strong> Factor of Safety &amp; geological survey sector distribution.</li>
+                <li>• <strong>UAV Drone &amp; Restoration:</strong> Sample pit-mesh survey &amp; 8-year recovery projections.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SCROLL SECTION 4: Warm Ivory Cream (#FFF0DC) — Enter Control Room / Sign In */}
+      <section id="access" className="ivory-grid py-16 text-[#790B13] sm:py-20">
+        <div className="mx-auto grid max-w-5xl gap-8 rounded-3xl border-2 border-[#790B13] bg-[#FFF0DC] p-6 shadow-2xl sm:p-10 md:grid-cols-12">
+          <div className="flex flex-col justify-between md:col-span-6">
+            <div>
+              <span className="inline-block rounded-full bg-[#790B13] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#FFF0DC]">
+                READY FOR INSPECTION
+              </span>
+              <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+                Open the Smart Mining Control Room
+              </h2>
+              <p className="mt-2 text-sm text-[#790B13]/80">
+                Launch instantly as a demo inspector across Korba East, Ballari South, and Jharia West — or sign in with your Supabase account.
               </p>
+
               <button
                 type="button"
                 onClick={() => onEnterApp("demo@mineverse.ai", true)}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-6 py-3 text-sm font-bold text-[#790B13] transition hover:bg-[#FFF0DC]/90"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#790B13] px-6 py-3.5 text-sm font-bold text-[#FFF0DC] transition hover:opacity-90"
               >
-                Explore Dashboard (No Signup)
+                Enter Demo Workspace (No Signup)
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-[#FFF0DC]/18" />
-              <span className="text-xs text-[#FFF0DC]/70">or sign in with email</span>
-              <div className="h-px flex-1 bg-[#FFF0DC]/18" />
+            <p className="mt-6 flex items-center gap-2 text-xs font-medium text-[#790B13]/75">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#790B13]" aria-hidden="true" />
+              Advisory decision-support only — flags anomalies for field verification.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleAuth}
+            className="flex flex-col justify-center space-y-4 rounded-2xl border border-[#790B13]/25 bg-[#790B13] p-6 text-[#FFF0DC] md:col-span-6"
+          >
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFF0DC]">
+              Inspector Sign In
+            </h3>
+            <div>
+              <label htmlFor="auth-email" className="block text-xs font-medium text-[#FFF0DC]/90">
+                Email address
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="inspector@environment.gov.in"
+                className="mt-1 w-full rounded-xl border border-[#FFF0DC]/35 bg-[#FFF0DC]/10 px-3.5 py-2.5 text-sm text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
+              />
             </div>
 
-            <form onSubmit={handleAuth} className="space-y-4">
-              <div>
-                <label htmlFor="auth-email" className="block text-xs font-medium text-[#FFF0DC]/90">
-                  Email address
-                </label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="inspector@environment.gov.in"
-                  className="mt-1 w-full rounded-xl border border-[#FFF0DC]/22 bg-[#52060C] px-3.5 py-2.5 text-sm text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
-                />
-              </div>
+            <div>
+              <label htmlFor="auth-password" className="block text-xs font-medium text-[#FFF0DC]/90">
+                Password
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="mt-1 w-full rounded-xl border border-[#FFF0DC]/35 bg-[#FFF0DC]/10 px-3.5 py-2.5 text-sm text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
+              />
+            </div>
 
-              <div>
-                <label htmlFor="auth-password" className="block text-xs font-medium text-[#FFF0DC]/90">
-                  Password
-                </label>
-                <input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={isSignUp ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-1 w-full rounded-xl border border-[#FFF0DC]/22 bg-[#52060C] px-3.5 py-2.5 text-sm text-[#FFF0DC] placeholder-[#FFF0DC]/50 focus:border-[#FFF0DC] focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-full border border-[#FFF0DC]/45 bg-[#790B13] px-5 py-2.5 text-sm font-semibold text-[#FFF0DC] transition hover:bg-[#FFF0DC] hover:text-[#790B13] disabled:opacity-60"
-              >
-                {loading
-                  ? "Signing in..."
-                  : isSignUp
-                  ? "Create Account"
-                  : "Sign In with Supabase"}
-              </button>
-            </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-full bg-[#FFF0DC] px-5 py-2.5 text-sm font-bold text-[#790B13] transition hover:bg-[#FFF0DC]/90 disabled:opacity-60"
+            >
+              {loading
+                ? "Signing in..."
+                : isSignUp
+                ? "Create Account"
+                : "Sign In with Supabase"}
+            </button>
 
             <button
               type="button"
               onClick={() => setIsSignUp((v) => !v)}
-              className="mt-4 text-center text-xs text-[#FFF0DC]/75 underline-offset-2 hover:text-[#FFF0DC] hover:underline"
+              className="text-center text-xs text-[#FFF0DC]/80 underline-offset-2 hover:text-[#FFF0DC] hover:underline"
             >
               {isSignUp
                 ? "Already have an account? Sign in"
                 : "Need an account? Register with email"}
             </button>
-          </section>
+          </form>
         </div>
-      </main>
-    </SwarmCursor>
+      </section>
+    </div>
   );
 }

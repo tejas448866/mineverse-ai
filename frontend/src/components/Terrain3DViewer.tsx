@@ -14,12 +14,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { assetUrl } from "../lib/api";
-import type { ChangeMapResponse, LiveSatelliteFeed } from "../types";
+import type { ChangeMapResponse, LiveSatelliteFeed, MiningIntelligence } from "../types";
 
 interface Terrain3DViewerProps {
   data: ChangeMapResponse | null;
   liveFeed: LiveSatelliteFeed | null;
   loadingLive: boolean;
+  intelligence?: MiningIntelligence | null;
 }
 
 type TextureSource = "s2_after" | "s2_before" | "s1_vv" | "terradiff";
@@ -115,6 +116,7 @@ export function Terrain3DViewer({
   data,
   liveFeed,
   loadingLive,
+  intelligence,
 }: Terrain3DViewerProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -126,6 +128,7 @@ export function Terrain3DViewer({
   const blockGroupRef = useRef<THREE.Group | null>(null);
   const collarGroupRef = useRef<THREE.Group | null>(null);
   const leaseGroupRef = useRef<THREE.Group | null>(null);
+  const haulGroupRef = useRef<THREE.Group | null>(null);
   const cutawayWallRef = useRef<THREE.Mesh | null>(null);
   const calloutRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -139,6 +142,7 @@ export function Terrain3DViewer({
   const [showVoxels, setShowVoxels] = useState(true);
   const [showBoreholes, setShowBoreholes] = useState(true);
   const [showLeaseFence, setShowLeaseFence] = useState(true);
+  const [showHaulPaths, setShowHaulPaths] = useState(true);
   const [showContours, setShowContours] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [textureStatus, setTextureStatus] = useState("Ready");
@@ -216,8 +220,8 @@ export function Terrain3DViewer({
     if (!container || !data) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#4D060B");
-    scene.fog = new THREE.FogExp2("#4D060B", 0.028);
+    scene.background = new THREE.Color("#790B13");
+    scene.fog = new THREE.FogExp2("#790B13", 0.022);
 
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 460;
@@ -313,6 +317,10 @@ export function Terrain3DViewer({
     const leaseGroup = new THREE.Group();
     scene.add(leaseGroup);
     leaseGroupRef.current = leaseGroup;
+
+    const haulGroup = new THREE.Group();
+    scene.add(haulGroup);
+    haulGroupRef.current = haulGroup;
 
     const resizeObserver = new ResizeObserver(() => {
       if (!container || !rendererRef.current || !cameraRef.current) return;
@@ -496,14 +504,45 @@ export function Terrain3DViewer({
     const fenceGeo = new THREE.BufferGeometry().setFromPoints(pts);
     const fenceMat = new THREE.LineBasicMaterial({ color: "#FFF0DC" });
     leaseGroup.add(new THREE.Line(fenceGeo, fenceMat));
+
+    // Spiral Excavation Haulage Path inside the pit
+    const haulGroup = haulGroupRef.current;
+    if (haulGroup) {
+      while (haulGroup.children.length > 0) {
+        const child = haulGroup.children[0] as THREE.Mesh;
+        child.geometry.dispose();
+        (child.material as THREE.Material).dispose();
+        haulGroup.remove(child);
+      }
+      const roadPts: THREE.Vector3[] = [];
+      const steps = 42;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const angle = t * Math.PI * 2.8;
+        const r = (2.15 - t * 1.65) * stageSpec.radiusFactor;
+        const wx = 0.4 + Math.cos(angle) * r;
+        const wz = -0.2 + Math.sin(angle) * r * 0.85;
+        if (isSection && wz > 0) continue;
+        const wy =
+          computeElevation(wx / 5.0, wz / 5.0, data.site.id, stageSpec, reliefScale) + 0.08;
+        roadPts.push(new THREE.Vector3(wx, wy, wz));
+      }
+      if (roadPts.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(roadPts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.055, 6, false);
+        const tubeMat = new THREE.MeshBasicMaterial({ color: "#FFF0DC" });
+        haulGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+      }
+    }
   }, [data, stageSpec, reliefScale, cameraPreset]);
 
   useEffect(() => {
     if (blockGroupRef.current) blockGroupRef.current.visible = showVoxels;
     if (collarGroupRef.current) collarGroupRef.current.visible = showBoreholes;
     if (leaseGroupRef.current) leaseGroupRef.current.visible = showLeaseFence;
+    if (haulGroupRef.current) haulGroupRef.current.visible = showHaulPaths;
     if (wireframeMatRef.current) wireframeMatRef.current.visible = showContours;
-  }, [showVoxels, showBoreholes, showLeaseFence, showContours]);
+  }, [showVoxels, showBoreholes, showLeaseFence, showHaulPaths, showContours]);
 
   useEffect(() => {
     const cam = cameraRef.current;
@@ -729,7 +768,8 @@ export function Terrain3DViewer({
             {(
               [
                 ["Environmental Block Voxels", showVoxels, setShowVoxels],
-                ["Monitoring Boreholes", showBoreholes, setShowBoreholes],
+                ["Excavation Haulage Paths", showHaulPaths, setShowHaulPaths],
+                ["IoT & Slope Boreholes", showBoreholes, setShowBoreholes],
                 ["Legal Lease 3D Boundary", showLeaseFence, setShowLeaseFence],
                 ["Topographic Mesh Grid", showContours, setShowContours],
                 ["3D Callout Pins", showLabels, setShowLabels],
@@ -792,16 +832,19 @@ export function Terrain3DViewer({
               ))}
             </div>
 
+            {/* Top-Left HUD Badges (Dynamic Historical Stage Metrics + Temp + FoS) */}
             <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC] bg-[#FFF0DC] px-3 py-1 font-mono text-[11px] font-semibold text-[#790B13]">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 {stageSpec.label} ({stageSpec.year})
               </span>
-              <span className="rounded-full border border-[#FFF0DC]/30 bg-[#52060C]/90 px-2.5 py-1 font-mono text-[10px] text-[#FFF0DC]">
-                {cameraPreset === "section"
-                  ? "Geological Cross-Section Active"
-                  : "WebGL 3D Interactive Orbit"}
-              </span>
+              {intelligence && (
+                <span className="rounded-full border border-[#FFF0DC]/40 bg-[#790B13]/95 px-2.5 py-1 font-mono text-[10px] text-[#FFF0DC]">
+                  Depth: {(intelligence.extraction.pit_max_depth_m * stageSpec.depthFactor).toFixed(1)}m • Est.{" "}
+                  {(intelligence.extraction.estimated_tonnage_mt * stageSpec.depthFactor).toFixed(2)} Mt •{" "}
+                  Temp {intelligence.iot_sensors.readings[0]?.value}°C • FoS {intelligence.slope_stability.overall_fos}
+                </span>
+              )}
             </div>
 
             <button

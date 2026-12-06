@@ -97,6 +97,28 @@ def _grounded_fallback_answer(
             f"Total NDWI water-surface change detected is **{met['water_change_ha']} ha**."
         )
         referenced = [target["id"]]
+    elif any(k in q for k in ["extract", "volume", "ton", "production", "mineral", "depth"]):
+        intel = target.get("intelligence", {})
+        ext = intel.get("extraction", {})
+        answer = (
+            f"For **{target['name']}**, the estimated extracted volume is "
+            f"**{ext.get('estimated_volume_m3', 0):,} m3** (~**{ext.get('estimated_tonnage_mt', 0)} Mt**, "
+            f"estimated from the satellite pit footprint) across **{ext.get('active_benches', 5)} benches** "
+            f"reaching **{ext.get('pit_max_depth_m', 90)} m** max depth ({ext.get('ore_grade_summary', target['mineral'])})."
+        )
+        referenced = [target["id"]]
+    elif any(k in q for k in ["temp", "iot", "sensor", "dust", "vibrat", "slope", "stability", "anomal"]):
+        intel = target.get("intelligence", {})
+        slp = intel.get("slope_stability", {})
+        sensors = intel.get("iot_sensors", {}).get("readings", [])
+        top_sens = ", ".join(f"{r['name']}: {r['value']} {r['unit']} ({r['status']})" for r in sensors[:3])
+        answer = (
+            f"Smart mining telemetry for **{target['name']}** — Slope Stability: "
+            f"**{slp.get('overall_status', 'Watch')}** (FoS **{slp.get('overall_fos', 1.2)}**, "
+            f"**{slp.get('max_displacement_mm_wk', 5.0)} mm/wk**). "
+            f"Simulated IoT readings: {top_sens}."
+        )
+        referenced = [target["id"]]
     elif any(k in q for k in ["next", "recommend", "do", "action", "checklist", "inspect"]):
         steps = " ".join(f"({i+1}) {step}" for i, step in enumerate(gov["inspection_checklist"][:3]))
         answer = f"Recommended next steps for **{target['name']}**: {steps}"
@@ -146,7 +168,9 @@ def answer_investigation_question(
             f"- {s['name']} (id={s['id']}, {s['state']}): Risk={g['risk_level']} ({g['risk_score']}/100), "
             f"Legality={g['legality']['label']}, VegLoss={m['vegetation_loss_ha']}ha, "
             f"WaterChange={m['water_change_ha']}ha, BareLand={m['new_bare_land_ha']}ha, "
-            f"OutsideLease={g['legality']['outside_boundary_ha']}ha, S1_VV={g['sentinel1_sar']['vv_change_db']}dB"
+            f"OutsideLease={g['legality']['outside_boundary_ha']}ha, S1_VV={g['sentinel1_sar']['vv_change_db']}dB, "
+            f"EstVolM3={s.get('intelligence', {}).get('extraction', {}).get('estimated_volume_m3', 0)}, "
+            f"SlopeFoS={s.get('intelligence', {}).get('slope_stability', {}).get('overall_fos', 1.2)}"
         )
 
     prompt = (

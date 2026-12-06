@@ -4,6 +4,7 @@ import type {
   ChangeMapResponse,
   HistoryItem,
   LiveSatelliteFeed,
+  MiningIntelligence,
   SimulationResponse,
   SiteInfo,
 } from "../types";
@@ -64,6 +65,15 @@ export async function fetchLiveSatelliteFeed(
     `${API_BASE}/satellite/feed/${encodeURIComponent(siteId)}${qs}`
   );
   return handleJson<LiveSatelliteFeed>(res);
+}
+
+export async function fetchMiningIntelligence(
+  siteId: string
+): Promise<MiningIntelligence> {
+  const res = await fetch(
+    `${API_BASE}/mining-intelligence/${encodeURIComponent(siteId)}`
+  );
+  return handleJson<MiningIntelligence>(res);
 }
 
 export async function analyzeReport(params: {
